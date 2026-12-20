@@ -15,4 +15,13 @@ export default defineSchema({
     output: v.optional(v.string()),
     error: v.optional(v.string()),
   }).index("by_user_id", ["userId"]),
+
+  // Fixed-window counters: "u:<userId>:m" (minute), "u:<userId>:d" (day), "g:d" (global day).
+  rateLimits: defineTable({
+    key: v.string(),
+    count: v.number(),
+    windowEnd: v.number(),
+  })
+    .index("by_key", ["key"])
+    .index("by_window_end", ["windowEnd"]),
 });
