@@ -9,7 +9,10 @@
  */
 
 import type * as codeExecutions from "../codeExecutions.js";
+import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as rateLimit from "../rateLimit.js";
+import type * as serverAuth from "../serverAuth.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,7 +23,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   codeExecutions: typeof codeExecutions;
+  crons: typeof crons;
   http: typeof http;
+  rateLimit: typeof rateLimit;
+  serverAuth: typeof serverAuth;
   users: typeof users;
 }>;
 
