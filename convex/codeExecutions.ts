@@ -35,18 +35,68 @@ export const record = mutation({
   },
 });
 
-// The caller's own history, newest first. userId is never taken from the client.
+// Most rows one page may return. The client asks for 20; this stops a hand-made request
+// from pulling hundreds of large rows in one go.
+export const MAX_PAGE_SIZE = 30;
+export const PREVIEW_CHARS = 200;
+
+// The caller's own history, newest first, as short summaries. The full code and output
+// are fetched one run at a time with getMine, so the list stays small.
+// userId is never taken from the client.
 export const listMine = query({
   args: { paginationOpts: paginationOptsValidator },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Not authenticated");
 
-    return await ctx.db
+    const result = await ctx.db
       .query("codeExecutions")
       .withIndex("by_user_id", (q) => q.eq("userId", identity.subject))
       .order("desc")
-      .paginate(args.paginationOpts);
+      .paginate({
+        ...args.paginationOpts,
+        numItems: Math.min(args.paginationOpts.numItems, MAX_PAGE_SIZE),
+      });
+
+    return {
+      ...result,
+      page: result.page.map((e) => ({
+        _id: e._id,
+        _creationTime: e._creationTime,
+        language: e.language,
+        failed: e.error !== undefined,
+        codePreview: e.code.slice(0, PREVIEW_CHARS),
+        codeChars: e.code.length,
+      })),
+    };
+  },
+});
+
+// One of the caller's runs, in full. Someone else's run, or one that no longer exists,
+// both come back as null so an id can't be used to probe other users' history.
+export const getMine = query({
+  args: { id: v.id("codeExecutions") },
+  handler: async (ctx, { id }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new ConvexError("Not authenticated");
+
+    const doc = await ctx.db.get(id);
+    if (!doc || doc.userId !== identity.subject) return null;
+    return doc;
+  },
+});
+
+// Deletes one of the caller's own runs. Someone else's run and a missing run give the
+// same error.
+export const deleteMine = mutation({
+  args: { id: v.id("codeExecutions") },
+  handler: async (ctx, { id }) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new ConvexError("Not authenticated");
+
+    const doc = await ctx.db.get(id);
+    if (!doc || doc.userId !== identity.subject) throw new ConvexError("Run not found");
+    await ctx.db.delete(id);
   },
 });
 
