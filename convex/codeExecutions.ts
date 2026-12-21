@@ -1,74 +1,83 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
+import { assertServerSecret } from "./serverAuth";
 
-export const saveExecution = mutation({
+// Per-field size caps so a signed-in user cannot flood storage.
+export const MAX_CODE_CHARS = 50_000;
+export const MAX_OUTPUT_CHARS = 100_000;
+
+// Written ONLY by the Next.js server after it has actually run the code, so history
+// cannot be forged from the browser. Guarded by the shared server secret.
+export const record = mutation({
   args: {
+    secret: v.string(),
+    userId: v.string(),
     language: v.string(),
     code: v.string(),
-    // We could have either one of them, or both at the same time
     output: v.optional(v.string()),
     error: v.optional(v.string()),
   },
+  handler: async (ctx, { secret, ...doc }) => {
+    assertServerSecret(secret);
+
+    if (
+      !doc.userId ||
+      doc.language.length > 32 ||
+      doc.code.length > MAX_CODE_CHARS ||
+      (doc.output?.length ?? 0) > MAX_OUTPUT_CHARS ||
+      (doc.error?.length ?? 0) > MAX_OUTPUT_CHARS
+    ) {
+      throw new ConvexError("Execution record is invalid or too large");
+    }
+
+    await ctx.db.insert("codeExecutions", doc);
+  },
+});
+
+// The caller's own history, newest first. userId is never taken from the client.
+export const listMine = query({
+  args: { paginationOpts: paginationOptsValidator },
   handler: async (ctx, args) => {
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("Not authenticated");
 
-    await ctx.db.insert("codeExecutions", {
-      ...args,
-      userId: identity.subject,
-    });
-  },
-});
-
-export const getUserExecutions = query({
-  args: {
-    userId: v.string(),
-    paginationOpts: paginationOptsValidator,
-  },
-  handler: async (ctx, args) => {
     return await ctx.db
       .query("codeExecutions")
-      .withIndex("by_user_id")
-      .filter((q) => q.eq(q.field("userId"), args.userId))
+      .withIndex("by_user_id", (q) => q.eq("userId", identity.subject))
       .order("desc")
       .paginate(args.paginationOpts);
   },
 });
 
-export const getUserStats = query({
-  args: { userId: v.string() },
-  handler: async (ctx, args) => {
+export const statsMine = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new ConvexError("Not authenticated");
+
     const executions = await ctx.db
       .query("codeExecutions")
-      .withIndex("by_user_id")
-      .filter((q) => q.eq(q.field("userId"), args.userId))
+      .withIndex("by_user_id", (q) => q.eq("userId", identity.subject))
       .collect();
 
-    // Calculate execution stats
-    const last24Hours = executions.filter(
-      (e) => e._creationTime > Date.now() - 24 * 60 * 60 * 1000,
-    ).length;
+    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    const last24Hours = executions.filter((e) => e._creationTime > dayAgo).length;
 
-    const languageStats = executions.reduce(
-      (acc, curr) => {
-        acc[curr.language] = (acc[curr.language] || 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>,
-    );
+    const languageStats: Record<string, number> = {};
+    for (const e of executions) {
+      languageStats[e.language] = (languageStats[e.language] || 0) + 1;
+    }
 
     const languages = Object.keys(languageStats);
     const favoriteLanguage = languages.length
-      ? languages.reduce((a, b) =>
-          languageStats[a] > languageStats[b] ? a : b,
-        )
+      ? languages.reduce((a, b) => (languageStats[a] > languageStats[b] ? a : b))
       : "N/A";
 
     return {
       totalExecutions: executions.length,
       languagesCount: languages.length,
-      languages: languages,
+      languages,
       last24Hours,
       favoriteLanguage,
       languageStats,
