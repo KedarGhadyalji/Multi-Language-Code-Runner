@@ -18,6 +18,15 @@ describe("users", () => {
     expect(rows[0]).toMatchObject({ email: "b@x.com", name: "B" });
   });
 
+  it("accepts rows that still carry the old isPro field and keeps it on sync", async () => {
+    const t = newTest();
+    await t.run((ctx) => ctx.db.insert("users", { userId: "u1", email: "a@x.com", name: "A", isPro: true }));
+    await t.mutation(internal.users.syncUser, { userId: "u1", email: "b@x.com", name: "B" });
+    const rows = await t.run((ctx) => ctx.db.query("users").collect());
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ email: "b@x.com", isPro: true });
+  });
+
   it("getMe returns only the caller's row and null when signed out", async () => {
     const t = newTest();
     await t.mutation(internal.users.syncUser, { userId: "u1", email: "a@x.com", name: "A" });

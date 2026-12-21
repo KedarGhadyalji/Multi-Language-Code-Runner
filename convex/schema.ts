@@ -6,6 +6,10 @@ export default defineSchema({
     userId: v.string(), // clerkId
     email: v.string(),
     name: v.string(),
+    // Left over from an earlier version of the app. Some existing rows still carry it,
+    // and Convex refuses to deploy if a stored row has a field the schema doesn't list.
+    // Nothing reads it; it is kept so those rows stay valid.
+    isPro: v.optional(v.boolean()),
   }).index("by_user_id", ["userId"]),
 
   codeExecutions: defineTable({
