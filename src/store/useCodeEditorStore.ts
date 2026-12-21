@@ -54,6 +54,17 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
       set({ fontSize });
     },
 
+    // Load code from the history page. Returns false for a language the editor doesn't know.
+    // The editor reference is cleared because its Monaco instance is gone once you leave "/";
+    // the editor sets itself up again with this code when the home page mounts.
+    openSaved: (language: string, code: string) => {
+      if (!LANGUAGE_CONFIG[language]) return false;
+      localStorage.setItem("editor-language", language);
+      localStorage.setItem(`editor-code-${language}`, code);
+      set({ language, output: "", error: null, executionResult: null, editor: null });
+      return true;
+    },
+
     setLanguage: (language: string) => {
       const currentCode = get().editor?.getValue();
       if (currentCode) {

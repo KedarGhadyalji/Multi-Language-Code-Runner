@@ -49,6 +49,7 @@ export interface CodeEditorState {
   setEditor: (editor: Monaco) => void;
   getCode: () => string;
   setLanguage: (language: string) => void;
+  openSaved: (language: string, code: string) => boolean;
   setTheme: (theme: string) => void;
   setFontSize: (fontSize: number) => void;
   runCode: () => Promise<void>;
