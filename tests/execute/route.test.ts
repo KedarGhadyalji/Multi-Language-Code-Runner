@@ -117,6 +117,19 @@ describe("POST /api/execute", () => {
     expect(recordRun).toHaveBeenCalledWith(expect.objectContaining({ userId: "user_1", language: "python", code: "print(1)", output: "hello\n" }));
   });
 
+  it("records a failed run that printed nothing with a readable reason", async () => {
+    process.env.EXECUTION_PROVIDER = "onlinecompiler";
+    process.env.ONLINECOMPILER_API_KEY = "oc-key-for-test";
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ run: { stdout: "", stderr: "", code: 3, status: "RE" } }), { status: 200 }),
+    );
+    const res = await post(valid());
+    expect(res.status).toBe(200);
+    expect(recordRun).toHaveBeenCalledWith(
+      expect.objectContaining({ error: "Exited with code 3", output: undefined }),
+    );
+  });
+
   it("does not mislabel output that merely contains the word 'error'", async () => {
     jdoodleOk("0 errors found\n");
     const body = await (await post(valid())).json();

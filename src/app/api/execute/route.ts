@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       language: parsed.language,
       code: parsed.code,
       output: failed ? undefined : output,
-      error: failed ? result.stderr || result.stdout || undefined : undefined,
+      error: failed ? result.stderr || result.stdout || `Exited with code ${result.exitCode}` : undefined,
     });
   } catch (e) {
     console.error("Failed to record execution history:", e);
