@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Blocks } from "lucide-react";
+import { Blocks, History } from "lucide-react";
 import ThemeSelector from "./ThemeSelector";
 import LanguageSelector from "./LanguageSelector";
 import RunButton from "./RunButton";
@@ -50,6 +50,15 @@ function Header() {
           </div>
 
           <RunButton />
+
+          <Link
+            href="/history"
+            aria-label="Run history"
+            className="flex items-center gap-2 px-3 py-2 text-sm text-gray-300 hover:text-white bg-[#1e1e2e]/80 hover:bg-[#262637] rounded-lg ring-1 ring-gray-800 hover:ring-gray-700 transition-all"
+          >
+            <History className="size-4" />
+            <span className="hidden sm:inline">History</span>
+          </Link>
 
           <div className="pl-3 border-l border-gray-800">
             <HeaderProfileBtn />

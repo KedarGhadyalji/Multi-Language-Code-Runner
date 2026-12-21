@@ -1,7 +1,7 @@
 "use client";
 
 import { UserButton, Show, SignInButton } from "@clerk/nextjs";
-import { User } from "lucide-react";
+import { History } from "lucide-react";
 
 function HeaderProfileBtn() {
   return (
@@ -11,9 +11,9 @@ function HeaderProfileBtn() {
         <UserButton>
           <UserButton.MenuItems>
             <UserButton.Link
-              label="Profile"
-              labelIcon={<User className="size-4" />}
-              href="/profile"
+              label="Run history"
+              labelIcon={<History className="size-4" />}
+              href="/history"
             />
           </UserButton.MenuItems>
         </UserButton>
