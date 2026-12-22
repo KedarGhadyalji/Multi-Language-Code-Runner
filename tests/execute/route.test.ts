@@ -108,7 +108,7 @@ describe("POST /api/execute", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("runs the code, returns the Piston-shaped result and records history for the verified user", async () => {
+  it("runs the code, returns the result shape the editor expects and records history for the verified user", async () => {
     jdoodleOk("hello\n");
     const res = await post(valid());
     expect(res.status).toBe(200);

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CodeEditorState } from "./../types/index";
 import { isSupportedLanguage } from "@/lib/languages";
 import { create } from "zustand";
@@ -92,7 +91,6 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
       set({ isRunning: true, error: null, output: "" });
 
       try {
-        // Target your internal server endpoint cleanly
         const response = await fetch("/api/execute", {
           method: "POST",
           headers: {
@@ -106,25 +104,10 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
 
         const data = await response.json();
 
-        console.log("Data back from proxy engine:", data);
-
         if (data.message) {
           set({
             error: data.message,
             executionResult: { code, output: "", error: data.message },
-          });
-          return;
-        }
-
-        if (data.compile && data.compile.code !== 0) {
-          const error = data.compile.stderr || data.compile.output;
-          set({
-            error,
-            executionResult: {
-              code,
-              output: "",
-              error,
-            },
           });
           return;
         }
@@ -153,14 +136,13 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
             error: null,
           },
         });
-      } catch (error: any) {
-        console.log("Error running code:", error);
+      } catch (error) {
         set({
           error: "Error running code",
           executionResult: {
             code,
             output: "",
-            error: error.message || "Error running code",
+            error: error instanceof Error ? error.message : "Error running code",
           },
         });
       } finally {
@@ -169,6 +151,3 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
     },
   };
 });
-
-export const getExecutionResult = () =>
-  useCodeEditorStore.getState().executionResult;

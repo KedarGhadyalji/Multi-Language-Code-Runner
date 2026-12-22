@@ -6,16 +6,6 @@ export interface Theme {
   color: string;
 }
 
-export interface ExecuteCodeResponse {
-  compile?: {
-    output: string;
-  };
-  run?: {
-    output: string;
-    stderr: string;
-  };
-}
-
 export interface ExecutionResult {
   code: string;
   output: string;
