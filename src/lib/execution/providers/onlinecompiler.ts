@@ -1,4 +1,4 @@
-import { EXECUTION_LANGUAGES } from "../languages";
+import { LANGUAGES } from "../../languages";
 import { ProviderError, type Provider } from "./types";
 
 const ENDPOINT = "https://api.onlinecompiler.io/api/v2/piston/execute";
@@ -14,7 +14,7 @@ export const runOnlineCompiler: Provider = async ({ language, code, signal }) =>
   const apiKey = process.env.ONLINECOMPILER_API_KEY;
   if (!apiKey) throw new ProviderError("config", "ONLINECOMPILER_API_KEY missing");
 
-  const map = EXECUTION_LANGUAGES[language].onlinecompiler;
+  const map = LANGUAGES[language].onlinecompiler;
   let res: Response;
   try {
     res = await fetch(ENDPOINT, {

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { EXECUTION_LANGUAGES } from "../../src/lib/execution/languages";
+import { LANGUAGES } from "../../src/lib/languages";
 import { runJdoodle } from "../../src/lib/execution/providers/jdoodle";
 import { runOnlineCompiler } from "../../src/lib/execution/providers/onlinecompiler";
 
@@ -18,10 +18,10 @@ beforeEach(() => {
 
 describe("language allow-list", () => {
   it("has exactly the 10 supported languages, each mapped for both providers", () => {
-    expect(Object.keys(EXECUTION_LANGUAGES).sort()).toEqual(
+    expect(Object.keys(LANGUAGES).sort()).toEqual(
       ["cpp", "csharp", "go", "java", "javascript", "python", "ruby", "rust", "swift", "typescript"],
     );
-    for (const m of Object.values(EXECUTION_LANGUAGES)) {
+    for (const m of Object.values(LANGUAGES)) {
       expect(m.jdoodle.language && m.jdoodle.versionIndex && m.onlinecompiler.language && m.onlinecompiler.fileName).toBeTruthy();
     }
   });

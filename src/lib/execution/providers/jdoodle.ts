@@ -1,4 +1,4 @@
-import { EXECUTION_LANGUAGES } from "../languages";
+import { LANGUAGES } from "../../languages";
 import { ProviderError, type Provider } from "./types";
 
 export const runJdoodle: Provider = async ({ language, code, signal }) => {
@@ -6,7 +6,7 @@ export const runJdoodle: Provider = async ({ language, code, signal }) => {
   const clientSecret = process.env.JDOODLE_CLIENT_SECRET;
   if (!clientId || !clientSecret) throw new ProviderError("config", "JDoodle credentials missing");
 
-  const map = EXECUTION_LANGUAGES[language].jdoodle;
+  const map = LANGUAGES[language].jdoodle;
   let res: Response;
   try {
     res = await fetch("https://api.jdoodle.com/v1/execute", {

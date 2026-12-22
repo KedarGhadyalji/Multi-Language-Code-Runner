@@ -1,5 +1,5 @@
 import { MAX_CODE_CHARS } from "./config";
-import { isSupportedLanguage } from "./languages";
+import { isSupportedLanguage } from "../languages";
 
 export type ParsedRequest =
   | { ok: true; language: string; code: string }
