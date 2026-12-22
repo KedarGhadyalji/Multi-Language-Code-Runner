@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CodeEditorState } from "./../types/index";
-import { LANGUAGE_CONFIG } from "@/app/(root)/_constants";
+import { isSupportedLanguage } from "@/lib/languages";
 import { create } from "zustand";
 import { Monaco } from "@monaco-editor/react";
 
@@ -58,7 +58,7 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
     // The editor reference is cleared because its Monaco instance is gone once you leave "/";
     // the editor sets itself up again with this code when the home page mounts.
     openSaved: (language: string, code: string) => {
-      if (!LANGUAGE_CONFIG[language]) return false;
+      if (!isSupportedLanguage(language)) return false;
       localStorage.setItem("editor-language", language);
       localStorage.setItem(`editor-code-${language}`, code);
       set({ language, output: "", error: null, executionResult: null, editor: null });
@@ -92,8 +92,6 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
       set({ isRunning: true, error: null, output: "" });
 
       try {
-        const runtime = LANGUAGE_CONFIG[language].pistonRuntime;
-
         // Target your internal server endpoint cleanly
         const response = await fetch("/api/execute", {
           method: "POST",
@@ -101,8 +99,7 @@ export const useCodeEditorStore = create<CodeEditorState>((set, get) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            language: runtime.language,
-            version: runtime.version,
+            language,
             files: [{ content: code }],
           }),
         });

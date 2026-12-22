@@ -3,11 +3,18 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { AlertTriangle, ArrowLeft, CheckCircle, Copy, ExternalLink, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle,
+  Copy,
+  ExternalLink,
+  Trash2,
+} from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { useCodeEditorStore } from "@/store/useCodeEditorStore";
-import { LANGUAGE_CONFIG } from "../../_constants";
+import { getLanguage } from "@/lib/languages";
 import { formatRunTime } from "./format";
 
 interface Props {
@@ -38,7 +45,10 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
 
   if (run === undefined) {
     return (
-      <div className="bg-[#181825] rounded-xl p-5 ring-1 ring-gray-800/50 animate-pulse" aria-busy="true">
+      <div
+        className="bg-[#181825] rounded-xl p-5 ring-1 ring-gray-800/50 animate-pulse"
+        aria-busy="true"
+      >
         {backButton}
         <div className="h-5 w-40 bg-gray-800 rounded mb-4" />
         <div className="h-64 bg-gray-800/60 rounded-lg" />
@@ -51,12 +61,14 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
       <div className="bg-[#181825] rounded-xl p-8 ring-1 ring-gray-800/50 text-center">
         {backButton}
         <p className="text-gray-200 font-medium">This run no longer exists.</p>
-        <p className="text-sm text-gray-400 mt-1">It may have been deleted in another tab.</p>
+        <p className="text-sm text-gray-400 mt-1">
+          It may have been deleted in another tab.
+        </p>
       </div>
     );
   }
 
-  const config = LANGUAGE_CONFIG[run.language];
+  const config = getLanguage(run.language);
   const failed = run.error !== undefined;
   const result = failed ? run.error : run.output;
 
@@ -92,15 +104,25 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-100">{config?.label ?? run.language}</h2>
-          <p className="text-xs text-gray-500">{formatRunTime(run._creationTime)}</p>
+          <h2 className="text-lg font-semibold text-gray-100">
+            {config?.label ?? run.language}
+          </h2>
+          <p className="text-xs text-gray-500">
+            {formatRunTime(run._creationTime)}
+          </p>
         </div>
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
-            failed ? "bg-red-500/10 text-red-400" : "bg-emerald-500/10 text-emerald-400"
+            failed
+              ? "bg-red-500/10 text-red-400"
+              : "bg-emerald-500/10 text-emerald-400"
           }`}
         >
-          {failed ? <AlertTriangle className="size-3.5" /> : <CheckCircle className="size-3.5" />}
+          {failed ? (
+            <AlertTriangle className="size-3.5" />
+          ) : (
+            <CheckCircle className="size-3.5" />
+          )}
           {failed ? "Failed" : "Succeeded"}
         </span>
       </div>
@@ -109,7 +131,11 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
         <button
           onClick={handleOpen}
           disabled={!config}
-          title={config ? undefined : "This language is no longer supported in the editor"}
+          title={
+            config
+              ? undefined
+              : "This language is no longer supported in the editor"
+          }
           className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors"
         >
           <ExternalLink className="size-4" /> Open in editor
@@ -118,7 +144,11 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
           onClick={handleCopy}
           className="inline-flex items-center gap-2 px-3.5 py-2 text-sm text-gray-300 hover:text-white bg-[#1e1e2e] ring-1 ring-gray-800 hover:ring-gray-700 rounded-lg transition-all"
         >
-          {copied ? <CheckCircle className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
+          {copied ? (
+            <CheckCircle className="size-4 text-emerald-400" />
+          ) : (
+            <Copy className="size-4" />
+          )}
           {copied ? "Copied" : "Copy code"}
         </button>
         {!confirming && (
@@ -137,9 +167,17 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
       )}
 
       {confirming && (
-        <div role="alertdialog" aria-label="Confirm delete" className="mb-4 p-3 rounded-lg bg-red-500/5 ring-1 ring-red-500/30">
-          <p className="text-sm text-gray-200">Delete this run? This can&apos;t be undone.</p>
-          {deleteError && <p className="text-sm text-red-400 mt-1">{deleteError}</p>}
+        <div
+          role="alertdialog"
+          aria-label="Confirm delete"
+          className="mb-4 p-3 rounded-lg bg-red-500/5 ring-1 ring-red-500/30"
+        >
+          <p className="text-sm text-gray-200">
+            Delete this run? This can&apos;t be undone.
+          </p>
+          {deleteError && (
+            <p className="text-sm text-red-400 mt-1">{deleteError}</p>
+          )}
           <div className="flex gap-2 mt-3">
             <button
               onClick={handleDelete}
@@ -162,7 +200,9 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
         </div>
       )}
 
-      <h3 className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-2">Code</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-2">
+        Code
+      </h3>
       <pre className="max-h-96 overflow-auto bg-[#1e1e2e]/50 border border-[#313244] rounded-xl p-4 font-mono text-sm text-gray-300 whitespace-pre">
         {run.code}
       </pre>

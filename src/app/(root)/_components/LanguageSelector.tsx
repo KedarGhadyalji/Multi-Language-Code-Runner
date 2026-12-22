@@ -1,7 +1,7 @@
 "use client";
 import { useCodeEditorStore } from "@/store/useCodeEditorStore";
 import { useEffect, useRef, useState } from "react";
-import { LANGUAGE_CONFIG } from "../_constants";
+import { LANGUAGES } from "@/lib/languages";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { ChevronDownIcon, Sparkles } from "lucide-react";
@@ -13,7 +13,7 @@ function LanguageSelector() {
 
   const { language, setLanguage } = useCodeEditorStore();
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const currentLanguageObj = LANGUAGE_CONFIG[language];
+  const currentLanguageObj = LANGUAGES[language];
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -89,7 +89,7 @@ function LanguageSelector() {
             </div>
 
             <div className="max-h-70 overflow-y-auto overflow-x-hidden">
-              {Object.values(LANGUAGE_CONFIG).map((lang, index) => {
+              {Object.values(LANGUAGES).map((lang, index) => {
                 return (
                   <motion.div
                     key={lang.id}

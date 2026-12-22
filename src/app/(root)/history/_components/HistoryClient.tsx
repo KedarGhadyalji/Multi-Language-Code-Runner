@@ -7,7 +7,7 @@ import { useConvexAuth, usePaginatedQuery } from "convex/react";
 import { ArrowLeft, Blocks, Clock, Loader2 } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
-import { LANGUAGE_CONFIG } from "../../_constants";
+import { getLanguage } from "@/lib/languages";
 import HistoryErrorBoundary from "./HistoryErrorBoundary";
 import RunDetail from "./RunDetail";
 import { formatRunTime } from "./format";
@@ -79,7 +79,7 @@ function HistoryList() {
       <div className={selectedId ? "hidden lg:block" : ""}>
         <ul className="space-y-2">
           {results.map((run) => {
-            const config = LANGUAGE_CONFIG[run.language];
+            const config = getLanguage(run.language);
             const selected = run._id === selectedId;
             return (
               <li key={run._id}>
