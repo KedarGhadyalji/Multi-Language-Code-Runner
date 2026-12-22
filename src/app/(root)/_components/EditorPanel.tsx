@@ -14,7 +14,8 @@ import useMounted from "@/hooks/useMounted";
 
 function EditorPanel() {
   const clerk = useClerk();
-  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
+  // The share dialog is not built yet (see the commented-out lines below), so only the setter is used.
+  const [, setIsShareDialogOpen] = useState(false);
   const { language, theme, fontSize, editor, setFontSize, setEditor } =
     useCodeEditorStore();
 
