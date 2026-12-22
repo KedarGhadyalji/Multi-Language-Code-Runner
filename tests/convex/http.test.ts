@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Webhook } from "svix";
 import { newTest } from "./setup";
 
@@ -50,10 +50,14 @@ describe("clerk webhook", () => {
   });
 
   it("rejects a bad signature", async () => {
+    // The webhook logs the verification failure; keep that out of the test output.
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const t = newTest();
     const { body, headers } = signed(userEvent("user.created"), "whsec_" + btoa("another-secret-value-123456"));
     const res = await t.fetch("/clerk-webhook", { method: "POST", body, headers });
     expect(res.status).toBe(400);
+    expect(log).toHaveBeenCalledWith("Error verifying webhook:", expect.anything());
+    log.mockRestore();
     expect(await t.run((c) => c.db.query("users").collect())).toHaveLength(0);
   });
 
