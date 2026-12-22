@@ -99,38 +99,3 @@ export const deleteMine = mutation({
     await ctx.db.delete(id);
   },
 });
-
-export const statsMine = query({
-  args: {},
-  handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) throw new ConvexError("Not authenticated");
-
-    const executions = await ctx.db
-      .query("codeExecutions")
-      .withIndex("by_user_id", (q) => q.eq("userId", identity.subject))
-      .collect();
-
-    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-    const last24Hours = executions.filter((e) => e._creationTime > dayAgo).length;
-
-    const languageStats: Record<string, number> = {};
-    for (const e of executions) {
-      languageStats[e.language] = (languageStats[e.language] || 0) + 1;
-    }
-
-    const languages = Object.keys(languageStats);
-    const favoriteLanguage = languages.length
-      ? languages.reduce((a, b) => (languageStats[a] > languageStats[b] ? a : b))
-      : "N/A";
-
-    return {
-      totalExecutions: executions.length,
-      languagesCount: languages.length,
-      languages,
-      last24Hours,
-      favoriteLanguage,
-      languageStats,
-    };
-  },
-});

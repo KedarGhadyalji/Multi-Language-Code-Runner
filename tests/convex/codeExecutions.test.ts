@@ -60,17 +60,9 @@ describe("history ownership", () => {
     expect(b.page.map((r) => r.codePreview)).toEqual(["secret B"]);
   });
 
-  it("listMine and statsMine reject unauthenticated callers", async () => {
+  it("listMine rejects unauthenticated callers", async () => {
     const t = await seed();
     await expect(t.query(api.codeExecutions.listMine, page)).rejects.toThrow(/Not authenticated/);
-    await expect(t.query(api.codeExecutions.statsMine, {})).rejects.toThrow(/Not authenticated/);
-  });
-
-  it("statsMine counts only the caller's rows", async () => {
-    const t = await seed();
-    const s = await t.withIdentity(A).query(api.codeExecutions.statsMine, {});
-    expect(s.totalExecutions).toBe(1);
-    expect(s.languages).toEqual(["python"]);
   });
 
   it("no userId-argument read API exists", () => {
