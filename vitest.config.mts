@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   // Lets tests import the app's "@/..." paths and compile .tsx files.
-  resolve: { alias: { "@": path.resolve(__dirname, "src") } },
+  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   oxc: { jsx: { runtime: "automatic" } },
   test: {
     // Backend tests run in Convex's edge runtime. Tests that need something else say so at the top
