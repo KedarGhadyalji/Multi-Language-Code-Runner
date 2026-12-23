@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 // The page talks to Convex, Next.js navigation and Monaco. Those are replaced with simple stand-ins
-// so the tests exercise PixelJar's own screens: what shows while loading, empty, signed out or
+// so the tests exercise the app's own screens: what shows while loading, empty, signed out or
 // failing, and what the buttons do.
 interface Row {
   _id: string;

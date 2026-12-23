@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Webhook } from "svix";
 import { newTest } from "./setup";
 
-const SECRET = "whsec_" + btoa("pixeljar-test-secret-0123456789");
+const SECRET = "whsec_" + btoa("multi-language-code-runner-test-secret-0123456789");
 
 function signed(payload: object, secret = SECRET) {
   const body = JSON.stringify(payload);
