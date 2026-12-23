@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PixelJar - Interactive Multi-Language Code Editor",
+  title: "Multi-Language Code Runner - Interactive Online Code Editor",
   description:
     "A fast, instant-execution multi-runtime environment for testing scripts.",
 };

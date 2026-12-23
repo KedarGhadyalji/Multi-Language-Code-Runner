@@ -127,7 +127,7 @@ export default function SignInPage() {
               <Blocks className="size-5 text-blue-400 group-hover:rotate-6 transition-transform" />
             </div>
             <span className="text-lg font-black tracking-tight text-white">
-              PixelJar
+              Multi-Language Code Runner
             </span>
           </Link>
         </motion.div>

@@ -21,7 +21,7 @@ function limitMessage(d: Extract<LimitDecision, { allowed: false }>) {
   const wait = humanDuration(d.retryAfterSeconds);
   if (d.scope === "minute") return `You're running code too quickly (limit ${d.limit} per minute). Try again in ${wait}.`;
   if (d.scope === "day") return `Daily run limit reached (${d.limit} per day). Try again in about ${wait}.`;
-  return `PixelJar's shared daily execution budget is used up. It resets at 00:00 UTC, in about ${wait}.`;
+  return `The shared daily execution budget of Multi-Language Code Runner is used up. It resets at 00:00 UTC, in about ${wait}.`;
 }
 
 export async function POST(request: Request) {

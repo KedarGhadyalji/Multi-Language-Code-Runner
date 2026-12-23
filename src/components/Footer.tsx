@@ -15,14 +15,14 @@ function Footer() {
             <Blocks className="size-4 text-blue-500/60" />
             <p>
               &copy; {new Date().getFullYear()}{" "}
-              <span className="text-gray-400 font-semibold">PixelJar</span>.
+              <span className="text-gray-400 font-semibold">Multi-Language Code Runner</span>.
               Built for developers, by a developer.
             </p>
           </div>
 
           {/* Right Side: GitHub Open Source Call to Action */}
           <Link
-            href="https://github.com/KedarGhadyalji/PixelJar" // Replace with your actual GitHub repository URL
+            href="https://github.com/KedarGhadyalji/Multi-Language-Code-Runner"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-gray-900/60 hover:bg-gray-900 border border-gray-800 hover:border-gray-700 font-medium text-xs text-gray-400 hover:text-white transition-all duration-200 group"
