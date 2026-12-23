@@ -11,6 +11,7 @@
 import type * as codeExecutions from "../codeExecutions.js";
 import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as migrations from "../migrations.js";
 import type * as rateLimit from "../rateLimit.js";
 import type * as serverAuth from "../serverAuth.js";
 import type * as users from "../users.js";
@@ -25,6 +26,7 @@ declare const fullApi: ApiFromModules<{
   codeExecutions: typeof codeExecutions;
   crons: typeof crons;
   http: typeof http;
+  migrations: typeof migrations;
   rateLimit: typeof rateLimit;
   serverAuth: typeof serverAuth;
   users: typeof users;
