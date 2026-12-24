@@ -19,7 +19,7 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
 - **Landing page, Privacy and Terms** at `/`, `/privacy` and `/terms`. Signed-out visitors see a landing page with a sample program; the Privacy and Terms pages are plain-language drafts that should be reviewed before a public launch.
-- **Design:** a warm dark charcoal "workshop" palette with an amber accent, Archivo and IBM Plex Mono fonts (loaded through `next/font`), visible keyboard focus and reduced-motion support.
+- **Design:** a warm "workshop" look: charcoal surfaces with grain, a lamp-light glow and pegboard dots on the landing and sign-in pages, raised panels with depth, a tactile amber Run key, Archivo and IBM Plex Mono fonts (loaded through `next/font`), visible keyboard focus and reduced-motion support.
 
 ## How it works
 
