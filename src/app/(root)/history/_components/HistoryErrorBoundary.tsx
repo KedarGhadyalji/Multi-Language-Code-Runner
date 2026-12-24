@@ -22,7 +22,7 @@ export default class HistoryErrorBoundary extends Component<Props, { failed: boo
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="max-w-md rounded border border-danger p-6">
+      <div role="alert" className="max-w-md rounded-lg border border-danger p-6">
         <p className="font-semibold text-danger">We couldn&apos;t load your history.</p>
         <p className="mt-1 leading-7 text-muted">Check your connection and try again.</p>
         <button

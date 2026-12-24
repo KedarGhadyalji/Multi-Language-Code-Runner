@@ -38,7 +38,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
 
   if (run === undefined) {
     return (
-      <div className="rounded border border-line bg-surface p-6" role="status" aria-busy="true">
+      <div className="panel p-6" role="status" aria-busy="true">
         {backButton}
         <p className="text-muted">Loading this run...</p>
       </div>
@@ -47,7 +47,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
 
   if (run === null) {
     return (
-      <div className="rounded border border-line bg-surface p-6">
+      <div className="panel p-6">
         {backButton}
         <p className="font-semibold text-ink">This run no longer exists.</p>
         <p className="mt-1 text-muted">It may have been deleted in another tab.</p>
@@ -86,7 +86,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
   };
 
   return (
-    <div className="rounded border border-line bg-surface p-6">
+    <div className="panel p-6">
       {backButton}
 
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -132,7 +132,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
         <div
           role="alertdialog"
           aria-label="Confirm delete"
-          className="mt-4 rounded border border-danger p-4"
+          className="mt-4 rounded-lg border border-danger p-4"
         >
           <p className="text-ink">Delete this run? This can&apos;t be undone.</p>
           {deleteError && <p className="mt-1 text-danger">{deleteError}</p>}
@@ -158,7 +158,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
       <pre
         tabIndex={0}
         aria-label="Code of this run"
-        className="mt-2 max-h-96 overflow-auto rounded border border-line bg-bench p-4 font-mono text-sm leading-7 text-ink"
+        className="mt-2 max-h-96 overflow-auto rounded-lg border border-line bg-bench p-4 font-mono text-sm leading-7 text-ink"
       >
         {run.code}
       </pre>
@@ -167,7 +167,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
       <pre
         tabIndex={0}
         aria-label={failed ? "Error of this run" : "Output of this run"}
-        className={`mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded border border-line bg-bench p-4 font-mono text-sm leading-7 ${
+        className={`mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-bench p-4 font-mono text-sm leading-7 ${
           failed ? "text-danger" : "text-ink"
         }`}
       >

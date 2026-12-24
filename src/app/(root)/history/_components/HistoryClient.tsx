@@ -43,7 +43,7 @@ function Loading() {
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-md rounded border border-line bg-surface p-6">{children}</div>;
+  return <div className="max-w-md panel p-6">{children}</div>;
 }
 
 function HistoryList() {
@@ -71,7 +71,7 @@ function HistoryList() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
       <div className={selectedId ? "hidden lg:block" : ""}>
-        <ul className="divide-y divide-line rounded border border-line bg-surface">
+        <ul className="divide-y divide-line panel">
           {results.map((run) => {
             const config = getLanguage(run.language);
             const selected = run._id === selectedId;
@@ -129,7 +129,7 @@ function HistoryList() {
             onDeleted={() => setSelectedId(null)}
           />
         ) : (
-          <div className="rounded border border-line bg-surface p-6 text-muted">
+          <div className="panel p-6 text-muted">
             Select a run to see its code and output.
           </div>
         )}
