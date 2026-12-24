@@ -1,30 +1,129 @@
 @import "tailwindcss";
 
+/* Workshop palette: warm charcoal surfaces, warm off-white text, one amber accent.
+   Contrast ratios on --color-bench: ink 14.4, muted 6.9, faint 4.8, amber 8.2. */
+@theme inline {
+  --color-bench: #1a1713;
+  --color-surface: #221e19;
+  --color-raised: #2b2620;
+  --color-line: #3a342b;
+  --color-edge: #70685a;
+  --color-ink: #ebe6dc;
+  --color-muted: #a8a094;
+  --color-faint: #988f83;
+  --color-amber: #e6a23c;
+  --color-amber-hover: #f0b455;
+  --color-ok: #9bbf7a;
+  --color-danger: #ef8a73;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+body {
+  background: var(--color-bench);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+::selection {
+  background: color-mix(in srgb, var(--color-amber) 35%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+/* The one page width used everywhere. */
+.shell {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .shell {
+    padding-inline: 1.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Headlines use Archivo's width axis: wider and heavier than body text. */
+.display {
+  font-variation-settings: "wdth" 112;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-amber);
+    color: var(--color-bench);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-amber-hover);
+  }
+  .btn-secondary {
+    border-color: var(--color-edge);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+  .btn-danger {
+    background: var(--color-danger);
+    color: var(--color-bench);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #f59e8a;
+  }
+  .field {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--color-edge);
+    background: var(--color-bench);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

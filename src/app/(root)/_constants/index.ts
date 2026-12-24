@@ -2,6 +2,7 @@ import { Monaco } from "@monaco-editor/react";
 import { Theme } from "../../../types";
 
 export const THEMES: Theme[] = [
+  { id: "workshop", label: "Workshop", color: "#1f1b16" },
   { id: "vs-dark", label: "VS Dark", color: "#1e1e1e" },
   { id: "vs-light", label: "VS Light", color: "#ffffff" },
   { id: "github-dark", label: "GitHub Dark", color: "#0d1117" },
@@ -10,6 +11,32 @@ export const THEMES: Theme[] = [
 ];
 
 const THEME_DEFINITIONS = {
+  workshop: {
+    base: "vs-dark",
+    inherit: true,
+    rules: [
+      { token: "comment", foreground: "9a9284" },
+      { token: "string", foreground: "9bbf7a" },
+      { token: "keyword", foreground: "e6a23c" },
+      { token: "number", foreground: "d98e6b" },
+      { token: "type", foreground: "7fb3b0" },
+      { token: "class", foreground: "7fb3b0" },
+      { token: "function", foreground: "d8c08a" },
+      { token: "variable", foreground: "ebe6dc" },
+      { token: "operator", foreground: "c9c0b0" },
+    ],
+    colors: {
+      "editor.background": "#1f1b16",
+      "editor.foreground": "#ebe6dc",
+      "editor.lineHighlightBackground": "#2a251e",
+      "editorLineNumber.foreground": "#988f83",
+      "editorLineNumber.activeForeground": "#c9c0b0",
+      "editorIndentGuide.background": "#332d25",
+      "editor.selectionBackground": "#5a4a2a",
+      "editor.inactiveSelectionBackground": "#5a4a2a66",
+      "editorCursor.foreground": "#e6a23c",
+    },
+  },
   "github-dark": {
     base: "vs-dark",
     inherit: true,

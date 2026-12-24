@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider, ClerkLoading, ClerkLoaded } from "@clerk/nextjs";
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 import Footer from "@/components/Footer";
-import PageTransition from "@/components/PageTransition"; // Import the wrapper
+import PageTransition from "@/components/PageTransition";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Archivo is a variable font with a width axis; the display class in globals.css widens it.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Multi-Language Code Runner - Interactive Online Code Editor",
   description:
-    "A fast, instant-execution multi-runtime environment for testing scripts.",
+    "Write code in the browser and run it in JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby or Swift. Sign-in required.",
 };
 
 export default function RootLayout({
@@ -31,25 +36,22 @@ export default function RootLayout({
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${archivo.variable} ${plexMono.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[#07070c] text-gray-100 flex flex-col overflow-x-hidden">
+      <body className="min-h-screen bg-bench text-ink flex flex-col">
         <ClerkProvider>
           <ConvexClientProvider>
             <ClerkLoading>
-              <div className="flex-1 min-h-screen flex items-center justify-center bg-[#07070c]">
-                <div className="relative flex flex-col items-center gap-4">
-                  <div className="absolute w-12 h-12 rounded-full border border-blue-500/20 animate-ping duration-1000" />
-                  <div className="w-10 h-10 rounded-xl bg-gray-900 border border-gray-800 flex items-center justify-center shadow-2xl">
-                    <div className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" />
-                  </div>
-                </div>
+              <div
+                role="status"
+                className="flex-1 min-h-screen grid place-items-center text-sm text-muted"
+              >
+                Loading...
               </div>
             </ClerkLoading>
 
             <ClerkLoaded>
-              <main className="flex-1 flex flex-col w-full relative overflow-hidden">
-                {/* Wrap children so all pages inherit route-aware fade transitions */}
+              <main className="flex-1 flex flex-col w-full">
                 <PageTransition>{children}</PageTransition>
               </main>
             </ClerkLoaded>

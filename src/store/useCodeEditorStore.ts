@@ -8,12 +8,12 @@ const getInitialState = () => {
     return {
       language: "javascript",
       fontSize: 16,
-      theme: "vs-dark",
+      theme: "workshop",
     };
   }
 
   const savedLanguage = localStorage.getItem("editor-language") || "javascript";
-  const savedTheme = localStorage.getItem("editor-theme") || "vs-dark";
+  const savedTheme = localStorage.getItem("editor-theme") || "workshop";
   const savedFontSize = localStorage.getItem("editor-font-size") || 16;
 
   return {
