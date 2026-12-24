@@ -6,29 +6,29 @@ This file records what has been checked on Multi-Language Code Runner and how. I
 
 Last run on 2026-12-23 by the maintainer, on Windows with Node 22.18.0 and Next.js 16.5.3.
 
-| Check            | Command             | Result                                                                       |
-| ---------------- | ------------------- | ---------------------------------------------------------------------------- |
-| Type-check       | `npm run typecheck` | No errors                                                                    |
-| Lint             | `npm run lint`      | No warnings or errors                                                        |
-| Tests            | `npm test`          | 91 passed in 8 files                                                         |
-| Production build | `npm run build`     | Succeeds. Routes: `/`, `/history`, `/sign-in/[[...sign-in]]`, `/api/execute` |
-| Dependency audit | `npm audit`         | 2 findings, see below                                                        |
+| Check | Command | Result |
+| --- | --- | --- |
+| Type-check | `npm run typecheck` | No errors |
+| Lint | `npm run lint` | No warnings or errors |
+| Tests | `npm test` | 91 passed in 8 files |
+| Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
+| Dependency audit | `npm audit` | 2 findings, see below |
 
 The same four checks run in GitHub Actions on every push to `main` and every pull request. Status of the latest run: see the badge in the README.
 
 ### Test inventory
 
-| Area                                                      | File                                  | Tests  |
-| --------------------------------------------------------- | ------------------------------------- | ------ |
-| Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts`         | 28     |
-| Provider adapters (JDoodle, OnlineCompiler.io)            | `tests/execute/providers.test.ts`     | 8      |
-| Language registry                                         | `tests/execute/languages.test.ts`     | 6      |
-| Run history (save, list, open, delete, ownership)         | `tests/convex/codeExecutions.test.ts` | 16     |
-| Rate limiting                                             | `tests/convex/rateLimit.test.ts`      | 10     |
-| Clerk webhook                                             | `tests/convex/http.test.ts`           | 6      |
-| User sync and deletion                                    | `tests/convex/users.test.ts`          | 4      |
-| History page components                                   | `tests/ui/history.test.tsx`           | 13     |
-| **Total**                                                 |                                       | **91** |
+| Area | File | Tests |
+| --- | --- | --- |
+| Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts` | 28 |
+| Provider adapters (JDoodle, OnlineCompiler.io) | `tests/execute/providers.test.ts` | 8 |
+| Language registry | `tests/execute/languages.test.ts` | 6 |
+| Run history (save, list, open, delete, ownership) | `tests/convex/codeExecutions.test.ts` | 16 |
+| Rate limiting | `tests/convex/rateLimit.test.ts` | 10 |
+| Clerk webhook | `tests/convex/http.test.ts` | 6 |
+| User sync and deletion | `tests/convex/users.test.ts` | 4 |
+| History page components | `tests/ui/history.test.tsx` | 13 |
+| **Total** | | **91** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
@@ -56,28 +56,28 @@ Fill these in from the deployed app. Write down the date, the browser, your loca
 
 Method: in Chrome DevTools, open the Network tab, run a "hello world" in each language, and read the Time of the `execute` request. Do 10 runs per language and record the median. Stay within your rate limits.
 
-| Language   | Median (ms) | Slowest of 10 (ms) | Provider | Date |
-| ---------- | ----------- | ------------------ | -------- | ---- |
-| JavaScript |             |                    |          |      |
-| TypeScript |             |                    |          |      |
-| Python     |             |                    |          |      |
-| Java       |             |                    |          |      |
-| Go         |             |                    |          |      |
-| Rust       |             |                    |          |      |
-| C++        |             |                    |          |      |
-| C#         |             |                    |          |      |
-| Ruby       |             |                    |          |      |
-| Swift      |             |                    |          |      |
+| Language | Median (ms) | Slowest of 10 (ms) | Provider | Date |
+| --- | --- | --- | --- | --- |
+| JavaScript | | | | |
+| TypeScript | | | | |
+| Python | | | | |
+| Java | | | | |
+| Go | | | | |
+| Rust | | | | |
+| C++ | | | | |
+| C# | | | | |
+| Ruby | | | | |
+| Swift | | | | |
 
 ### Page load
 
 Method: Lighthouse in Chrome DevTools, on the deployed site, in a private window, mobile and desktop.
 
-| Page       | Device  | Performance | Accessibility | Best Practices | SEO |
-| ---------- | ------- | ----------- | ------------- | -------------- | --- |
-| `/`        | Desktop |             |               |                |     |
-| `/`        | Mobile  |             |               |                |     |
-| `/history` | Desktop |             |               |                |     |
+| Page | Device | Performance | Accessibility | Best Practices | SEO |
+| --- | --- | --- | --- | --- | --- |
+| `/` | Desktop | | | | |
+| `/` | Mobile | | | | |
+| `/history` | Desktop | | | | |
 
 ### Screenshots
 
@@ -93,4 +93,6 @@ Save images under `docs/` and link them here.
 - The editor, history page and Open in editor have not been tested by an automated browser test. Component tests cover the History page, but there is no end-to-end test.
 - Behaviour of each language with a real provider key has been checked by hand only for the languages the maintainer has tried.
 - How each provider behaves when its quota runs out or its key is wrong is covered by tests with simulated responses, not by real calls.
+- The visual redesign was checked with screenshots and an accessibility scan (axe-core) of a test copy that replaced Clerk and Convex with stubs. The real Clerk sign-in form styling, the real Google font download and a real signed-in session have not been checked.
+- The Privacy and Terms pages are drafts written from what the app does. They have not been reviewed by a lawyer.
 - The GitHub Actions workflow depends on action versions (`checkout` and `setup-node`, both v5) that were chosen without being able to look up the latest releases.

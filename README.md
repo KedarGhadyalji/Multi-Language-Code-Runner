@@ -13,11 +13,13 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 ## Features
 
 - **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and both providers all read from it.
-- **Monaco editor** with five themes (VS Dark, VS Light, GitHub Dark, Monokai, Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
+- **Monaco editor** with six themes (Workshop, the default, plus VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
 - **Run history** at `/history`: every run is saved with its output or error. You can open a past run back in the editor or delete it.
 - **Sign-in required** (Clerk). Anonymous users cannot run code.
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
+- **Landing page, Privacy and Terms** at `/`, `/privacy` and `/terms`. Signed-out visitors see a landing page with a sample program; the Privacy and Terms pages are plain-language drafts that should be reviewed before a public launch.
+- **Design:** a warm dark charcoal "workshop" palette with an amber accent, Archivo and IBM Plex Mono fonts (loaded through `next/font`), visible keyboard focus and reduced-motion support.
 
 ## How it works
 
@@ -73,27 +75,27 @@ cp .env.sample .env.local
 
 Fill in `.env.local`. These are read by Next.js:
 
-| Variable                                                                     | What it is                                                                  |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`                      | From your Clerk application.                                                |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL`             | Both `/sign-in`.                                                            |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Both `/`.                                                                   |
-| `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | Written by `npx convex dev` the first time you run it.                      |
-| `EXECUTION_PROVIDER`                                                         | `jdoodle` (the default if unset) or `onlinecompiler`.                       |
-| `JDOODLE_CLIENT_ID`, `JDOODLE_CLIENT_SECRET`                                 | Only if the provider is `jdoodle`.                                          |
-| `ONLINECOMPILER_API_KEY`                                                     | Only if the provider is `onlinecompiler`.                                   |
-| `EXECUTION_SERVER_SECRET`                                                    | A long random string. It must be identical here and in Convex (next table). |
+| Variable | What it is |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | From your Clerk application. |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Both `/sign-in`. |
+| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Both `/`. |
+| `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | Written by `npx convex dev` the first time you run it. |
+| `EXECUTION_PROVIDER` | `jdoodle` (the default if unset) or `onlinecompiler`. |
+| `JDOODLE_CLIENT_ID`, `JDOODLE_CLIENT_SECRET` | Only if the provider is `jdoodle`. |
+| `ONLINECOMPILER_API_KEY` | Only if the provider is `onlinecompiler`. |
+| `EXECUTION_SERVER_SECRET` | A long random string. It must be identical here and in Convex (next table). |
 
 Convex functions do not read `.env.local`. Set these on your Convex deployment instead, with `npx convex env set NAME value` or in the Convex dashboard:
 
-| Variable                    | What it is                                                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `CLERK_JWT_ISSUER_DOMAIN`   | Required. Your Clerk Frontend API URL, for example `https://your-instance.clerk.accounts.dev`. |
-| `CLERK_WEBHOOK_SECRET`      | Required. The signing secret (`whsec_...`) of the Clerk webhook described below.               |
-| `EXECUTION_SERVER_SECRET`   | Required. The same value as in `.env.local`.                                                   |
-| `RATE_LIMIT_PER_MINUTE`     | Optional. Runs per user per minute. Default 5.                                                 |
-| `RATE_LIMIT_PER_DAY`        | Optional. Runs per user per UTC day. Default 10.                                               |
-| `RATE_LIMIT_GLOBAL_PER_DAY` | Optional. Runs for all users together per UTC day. Default 20.                                 |
+| Variable | What it is |
+| --- | --- |
+| `CLERK_JWT_ISSUER_DOMAIN` | Required. Your Clerk Frontend API URL, for example `https://your-instance.clerk.accounts.dev`. |
+| `CLERK_WEBHOOK_SECRET` | Required. The signing secret (`whsec_...`) of the Clerk webhook described below. |
+| `EXECUTION_SERVER_SECRET` | Required. The same value as in `.env.local`. |
+| `RATE_LIMIT_PER_MINUTE` | Optional. Runs per user per minute. Default 5. |
+| `RATE_LIMIT_PER_DAY` | Optional. Runs per user per UTC day. Default 10. |
+| `RATE_LIMIT_GLOBAL_PER_DAY` | Optional. Runs for all users together per UTC day. Default 20. |
 
 The rate limit defaults are deliberately low, sized for a free plan of 22 runs a day. Raise them if your provider plan allows more.
 
@@ -122,14 +124,14 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Scripts
 
-| Command             | What it does                           |
-| ------------------- | -------------------------------------- |
-| `npm run dev`       | Start the development server.          |
-| `npm run build`     | Production build.                      |
-| `npm start`         | Serve the production build.            |
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm run build` | Production build. |
+| `npm start` | Serve the production build. |
 | `npm run typecheck` | TypeScript check with no output files. |
-| `npm run lint`      | ESLint.                                |
-| `npm test`          | Run all tests once.                    |
+| `npm run lint` | ESLint. |
+| `npm test` | Run all tests once. |
 
 ## Tests and CI
 
@@ -143,11 +145,12 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
 src/
 ├── app/
 │   ├── (auth)/sign-in/        Clerk sign-in page with draggable stickers
-│   ├── (root)/                Editor page, header, output panel
+│   ├── (root)/                Landing page, editor page, header, output panel
 │   │   └── history/           Run history page
+│   ├── privacy/, terms/       Plain-language legal pages (drafts)
 │   ├── api/execute/route.ts   The only place code is sent to a provider
 │   └── layout.tsx
-├── components/                Footer, providers, page transitions
+├── components/                Brand, Footer, LegalPage, providers, page transitions
 ├── lib/
 │   ├── languages.ts           Single source of truth for supported languages
 │   └── execution/             Limits, request validation, provider adapters
