@@ -55,13 +55,13 @@ function EditorPanel() {
   return (
     <section
       aria-labelledby="editor-heading"
-      className="flex min-w-0 flex-col rounded border border-line bg-surface"
+      className="flex min-w-0 flex-col panel"
     >
       <h2 id="editor-heading" className="sr-only">
         Code editor
       </h2>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line p-4">
+      <div className="panel-bar flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-4">
           <LanguageSelector />
           <ThemeSelector />

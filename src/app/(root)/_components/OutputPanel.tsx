@@ -32,10 +32,11 @@ function OutputPanel() {
   return (
     <section
       aria-labelledby="output-heading"
-      className="flex min-h-96 flex-col rounded border border-line bg-surface"
+      className="flex min-h-96 flex-col panel"
     >
-      <div className="flex min-h-16 items-center justify-between gap-4 border-b border-line px-4">
-        <h2 id="output-heading" className="font-semibold text-ink">
+      <div className="panel-bar flex min-h-16 items-center justify-between gap-4 px-4">
+        <h2 id="output-heading" className="flex items-center gap-2 font-semibold text-ink">
+          <span aria-hidden="true" className={`size-2.5 rounded-full ${isRunning ? "blink bg-amber" : error ? "bg-danger" : output ? "bg-ok" : "bg-edge"}`} />
           Output
         </h2>
         <div className="flex items-center gap-4 text-sm" aria-live="polite">
