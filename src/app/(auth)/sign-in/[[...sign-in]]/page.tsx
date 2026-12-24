@@ -76,7 +76,7 @@ export default function SignInPage() {
   return (
     <div
       ref={constraintsRef}
-      className="relative flex min-h-160 flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-6"
+      className="lamp relative flex min-h-160 flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-6"
     >
       {ALL_STICKERS.map((sticker) => (
         <motion.div

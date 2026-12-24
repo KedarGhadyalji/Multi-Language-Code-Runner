@@ -7,7 +7,7 @@ import HeaderProfileBtn from "./HeaderProfileBtn";
 
 function Header() {
   return (
-    <header className="border-b border-line">
+    <header>
       <div className="shell flex h-16 items-center justify-between gap-4">
         <Brand />
         <nav aria-label="Main" className="flex items-center gap-4">
@@ -18,6 +18,7 @@ function Header() {
           <HeaderProfileBtn />
         </nav>
       </div>
+      <div className="header-rule" aria-hidden="true" />
     </header>
   );
 }
