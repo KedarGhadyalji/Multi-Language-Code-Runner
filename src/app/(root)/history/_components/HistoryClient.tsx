@@ -4,9 +4,10 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useConvexAuth, usePaginatedQuery } from "convex/react";
-import { ArrowLeft, Blocks, Clock, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
+import Brand from "@/components/Brand";
 import { getLanguage } from "@/lib/languages";
 import HistoryErrorBoundary from "./HistoryErrorBoundary";
 import RunDetail from "./RunDetail";
@@ -16,36 +17,33 @@ const PAGE_SIZE = 20;
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full min-h-screen bg-[#0a0a12] text-gray-100 p-4">
-      <div className="max-w-7xl mx-auto space-y-4">
-        <div className="flex items-center justify-between bg-[#0a0a0f]/80 backdrop-blur-xl p-5 rounded-lg">
-          <div className="flex items-center gap-3">
-            <div className="bg-linear-to-br from-[#1a1a2e] to-[#0a0a0f] p-2 rounded-xl ring-1 ring-white/10">
-              <Blocks className="size-5 text-blue-400" />
-            </div>
-            <h1 className="text-lg font-semibold text-gray-100">Run history</h1>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-3 py-2 text-sm text-gray-300 hover:text-white bg-[#1e1e2e]/80 hover:bg-[#262637] rounded-lg ring-1 ring-gray-800 hover:ring-gray-700 transition-all"
-          >
-            <ArrowLeft className="size-4" /> Back to editor
+    <div className="flex-1 flex flex-col">
+      <header className="border-b border-line">
+        <div className="shell flex h-16 items-center justify-between gap-4">
+          <Brand />
+          <Link href="/" className="btn btn-secondary">
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back to editor
           </Link>
         </div>
-        {children}
+      </header>
+      <div className="shell flex-1 py-8">
+        <h1 className="display text-3xl text-ink">Run history</h1>
+        <div className="mt-6">{children}</div>
       </div>
     </div>
   );
 }
 
-function ListSkeleton() {
+function Loading() {
   return (
-    <div className="space-y-2" aria-busy="true" aria-label="Loading your history">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-20 bg-[#181825] rounded-xl ring-1 ring-gray-800/50 animate-pulse" />
-      ))}
-    </div>
+    <p role="status" aria-label="Loading your history" className="text-muted">
+      Loading your runs...
+    </p>
   );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return <div className="max-w-md rounded border border-line bg-surface p-6">{children}</div>;
 }
 
 function HistoryList() {
@@ -56,28 +54,24 @@ function HistoryList() {
   );
   const [selectedId, setSelectedId] = useState<Id<"codeExecutions"> | null>(null);
 
-  if (status === "LoadingFirstPage") return <ListSkeleton />;
+  if (status === "LoadingFirstPage") return <Loading />;
 
   if (results.length === 0) {
     return (
-      <div className="bg-[#181825] rounded-xl p-10 ring-1 ring-gray-800/50 text-center">
-        <Clock className="size-8 text-gray-500 mx-auto mb-3" />
-        <p className="text-gray-200 font-medium">No runs yet</p>
-        <p className="text-sm text-gray-400 mt-1">Run some code and it will show up here.</p>
-        <Link
-          href="/"
-          className="inline-block mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors"
-        >
+      <Notice>
+        <p className="font-semibold text-ink">No runs yet</p>
+        <p className="mt-1 leading-7 text-muted">Run some code and it will show up here.</p>
+        <Link href="/" className="btn btn-primary mt-4">
           Go to the editor
         </Link>
-      </div>
+      </Notice>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-4 items-start">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
       <div className={selectedId ? "hidden lg:block" : ""}>
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line rounded border border-line bg-surface">
           {results.map((run) => {
             const config = getLanguage(run.language);
             const selected = run._id === selectedId;
@@ -86,23 +80,23 @@ function HistoryList() {
                 <button
                   onClick={() => setSelectedId(run._id)}
                   aria-current={selected ? "true" : undefined}
-                  className={`w-full text-left p-3.5 rounded-xl bg-[#181825] ring-1 transition-all ${
-                    selected ? "ring-blue-500/60" : "ring-gray-800/50 hover:ring-gray-700"
+                  className={`block w-full border-l-4 p-4 text-left hover:bg-raised ${
+                    selected ? "border-amber bg-raised" : "border-transparent"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-sm font-medium text-gray-200">
-                      {config && <Image src={config.logoPath} alt="" width={18} height={18} />}
+                    <span className="flex items-center gap-2 font-semibold text-ink">
+                      {config && <Image src={config.logoPath} alt="" width={16} height={16} />}
                       {config?.label ?? run.language}
                     </span>
                     <span
-                      className={`text-xs font-medium ${run.failed ? "text-red-400" : "text-emerald-400"}`}
+                      className={`text-sm font-semibold ${run.failed ? "text-danger" : "text-ok"}`}
                     >
                       {run.failed ? "Failed" : "Succeeded"}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">{formatRunTime(run._creationTime)}</p>
-                  <pre className="mt-2 text-xs text-gray-400 font-mono line-clamp-2 whitespace-pre-wrap break-all">
+                  <p className="mt-1 text-sm text-muted">{formatRunTime(run._creationTime)}</p>
+                  <pre className="mt-2 line-clamp-2 whitespace-pre-wrap break-all font-mono text-sm text-muted">
                     {run.codePreview}
                   </pre>
                 </button>
@@ -112,20 +106,17 @@ function HistoryList() {
         </ul>
 
         {status === "CanLoadMore" && (
-          <button
-            onClick={() => loadMore(PAGE_SIZE)}
-            className="w-full mt-3 px-4 py-2.5 text-sm text-gray-300 hover:text-white bg-[#181825] ring-1 ring-gray-800 hover:ring-gray-700 rounded-xl transition-all"
-          >
+          <button onClick={() => loadMore(PAGE_SIZE)} className="btn btn-secondary mt-4 w-full">
             Load more
           </button>
         )}
         {status === "LoadingMore" && (
-          <div className="flex justify-center mt-3 text-gray-400" aria-live="polite">
-            <Loader2 className="size-5 animate-spin" />
-          </div>
+          <p className="mt-4 text-center text-sm text-muted" role="status">
+            Loading more runs...
+          </p>
         )}
         {status === "Exhausted" && (
-          <p className="text-center text-xs text-gray-600 mt-3">That&apos;s everything.</p>
+          <p className="mt-4 text-center text-sm text-muted">That&apos;s everything.</p>
         )}
       </div>
 
@@ -138,7 +129,7 @@ function HistoryList() {
             onDeleted={() => setSelectedId(null)}
           />
         ) : (
-          <div className="bg-[#181825] rounded-xl p-10 ring-1 ring-gray-800/50 text-center text-gray-500 text-sm">
+          <div className="rounded border border-line bg-surface p-6 text-muted">
             Select a run to see its code and output.
           </div>
         )}
@@ -153,17 +144,14 @@ export default function HistoryClient() {
   return (
     <Shell>
       {isLoading ? (
-        <ListSkeleton />
+        <Loading />
       ) : !isAuthenticated ? (
-        <div className="bg-[#181825] rounded-xl p-10 ring-1 ring-gray-800/50 text-center">
-          <p className="text-gray-200 font-medium">Sign in to see your history</p>
-          <Link
-            href="/sign-in"
-            className="inline-block mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors"
-          >
+        <Notice>
+          <p className="font-semibold text-ink">Sign in to see your history</p>
+          <Link href="/sign-in" className="btn btn-primary mt-4">
             Sign in
           </Link>
-        </div>
+        </Notice>
       ) : (
         <HistoryErrorBoundary>
           <HistoryList />

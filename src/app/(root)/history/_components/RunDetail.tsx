@@ -3,14 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle,
-  Copy,
-  ExternalLink,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, Check, Copy, ExternalLink, Trash2 } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { useCodeEditorStore } from "@/store/useCodeEditorStore";
@@ -37,33 +30,27 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
   const backButton = (
     <button
       onClick={onBack}
-      className="lg:hidden mb-3 inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white"
+      className="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-ink lg:hidden"
     >
-      <ArrowLeft className="size-4" /> Back to list
+      <ArrowLeft className="size-4" aria-hidden="true" /> Back to list
     </button>
   );
 
   if (run === undefined) {
     return (
-      <div
-        className="bg-[#181825] rounded-xl p-5 ring-1 ring-gray-800/50 animate-pulse"
-        aria-busy="true"
-      >
+      <div className="rounded border border-line bg-surface p-6" role="status" aria-busy="true">
         {backButton}
-        <div className="h-5 w-40 bg-gray-800 rounded mb-4" />
-        <div className="h-64 bg-gray-800/60 rounded-lg" />
+        <p className="text-muted">Loading this run...</p>
       </div>
     );
   }
 
   if (run === null) {
     return (
-      <div className="bg-[#181825] rounded-xl p-8 ring-1 ring-gray-800/50 text-center">
+      <div className="rounded border border-line bg-surface p-6">
         {backButton}
-        <p className="text-gray-200 font-medium">This run no longer exists.</p>
-        <p className="text-sm text-gray-400 mt-1">
-          It may have been deleted in another tab.
-        </p>
+        <p className="font-semibold text-ink">This run no longer exists.</p>
+        <p className="mt-1 text-muted">It may have been deleted in another tab.</p>
       </div>
     );
   }
@@ -99,69 +86,44 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
   };
 
   return (
-    <div className="bg-[#181825] rounded-xl p-5 ring-1 ring-gray-800/50">
+    <div className="rounded border border-line bg-surface p-6">
       {backButton}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-gray-100">
-            {config?.label ?? run.language}
-          </h2>
-          <p className="text-xs text-gray-500">
-            {formatRunTime(run._creationTime)}
-          </p>
+          <h2 className="display text-2xl text-ink">{config?.label ?? run.language}</h2>
+          <p className="mt-1 text-sm text-muted">{formatRunTime(run._creationTime)}</p>
         </div>
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
-            failed
-              ? "bg-red-500/10 text-red-400"
-              : "bg-emerald-500/10 text-emerald-400"
-          }`}
-        >
-          {failed ? (
-            <AlertTriangle className="size-3.5" />
-          ) : (
-            <CheckCircle className="size-3.5" />
-          )}
+        <span className={`font-semibold ${failed ? "text-danger" : "text-ok"}`}>
           {failed ? "Failed" : "Succeeded"}
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className="mt-6 flex flex-wrap gap-2">
         <button
           onClick={handleOpen}
           disabled={!config}
-          title={
-            config
-              ? undefined
-              : "This language is no longer supported in the editor"
-          }
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors"
+          title={config ? undefined : "This language is no longer supported in the editor"}
+          className="btn btn-primary"
         >
-          <ExternalLink className="size-4" /> Open in editor
+          <ExternalLink className="size-4" aria-hidden="true" /> Open in editor
         </button>
-        <button
-          onClick={handleCopy}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm text-gray-300 hover:text-white bg-[#1e1e2e] ring-1 ring-gray-800 hover:ring-gray-700 rounded-lg transition-all"
-        >
+        <button onClick={handleCopy} className="btn btn-secondary">
           {copied ? (
-            <CheckCircle className="size-4 text-emerald-400" />
+            <Check className="size-4" aria-hidden="true" />
           ) : (
-            <Copy className="size-4" />
+            <Copy className="size-4" aria-hidden="true" />
           )}
           {copied ? "Copied" : "Copy code"}
         </button>
         {!confirming && (
-          <button
-            onClick={() => setConfirming(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm text-red-400 hover:text-red-300 bg-[#1e1e2e] ring-1 ring-gray-800 hover:ring-red-500/40 rounded-lg transition-all"
-          >
-            <Trash2 className="size-4" /> Delete
+          <button onClick={() => setConfirming(true)} className="btn btn-secondary text-danger">
+            <Trash2 className="size-4" aria-hidden="true" /> Delete
           </button>
         )}
       </div>
       {config && (
-        <p className="text-xs text-gray-500 -mt-2 mb-4">
+        <p className="mt-2 text-sm text-muted">
           Opening replaces the {config.label} draft saved in this browser.
         </p>
       )}
@@ -170,20 +132,12 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
         <div
           role="alertdialog"
           aria-label="Confirm delete"
-          className="mb-4 p-3 rounded-lg bg-red-500/5 ring-1 ring-red-500/30"
+          className="mt-4 rounded border border-danger p-4"
         >
-          <p className="text-sm text-gray-200">
-            Delete this run? This can&apos;t be undone.
-          </p>
-          {deleteError && (
-            <p className="text-sm text-red-400 mt-1">{deleteError}</p>
-          )}
-          <div className="flex gap-2 mt-3">
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="px-3 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-500 disabled:opacity-60 rounded-lg transition-colors"
-            >
+          <p className="text-ink">Delete this run? This can&apos;t be undone.</p>
+          {deleteError && <p className="mt-1 text-danger">{deleteError}</p>}
+          <div className="mt-4 flex gap-2">
+            <button onClick={handleDelete} disabled={deleting} className="btn btn-danger">
               {deleting ? "Deleting..." : "Delete run"}
             </button>
             <button
@@ -192,7 +146,7 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
                 setDeleteError(null);
               }}
               disabled={deleting}
-              className="px-3 py-1.5 text-sm text-gray-300 hover:text-white bg-[#1e1e2e] ring-1 ring-gray-800 rounded-lg"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
@@ -200,19 +154,21 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
         </div>
       )}
 
-      <h3 className="text-xs font-medium uppercase tracking-wide text-gray-500 mb-2">
-        Code
-      </h3>
-      <pre className="max-h-96 overflow-auto bg-[#1e1e2e]/50 border border-[#313244] rounded-xl p-4 font-mono text-sm text-gray-300 whitespace-pre">
+      <h3 className="mt-8 text-sm font-semibold text-muted">Code</h3>
+      <pre
+        tabIndex={0}
+        aria-label="Code of this run"
+        className="mt-2 max-h-96 overflow-auto rounded border border-line bg-bench p-4 font-mono text-sm leading-7 text-ink"
+      >
         {run.code}
       </pre>
 
-      <h3 className="text-xs font-medium uppercase tracking-wide text-gray-500 mt-5 mb-2">
-        {failed ? "Error" : "Output"}
-      </h3>
+      <h3 className="mt-6 text-sm font-semibold text-muted">{failed ? "Error" : "Output"}</h3>
       <pre
-        className={`max-h-96 overflow-auto bg-[#1e1e2e]/50 border border-[#313244] rounded-xl p-4 font-mono text-sm whitespace-pre-wrap ${
-          failed ? "text-red-400/80" : "text-gray-300"
+        tabIndex={0}
+        aria-label={failed ? "Error of this run" : "Output of this run"}
+        className={`mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded border border-line bg-bench p-4 font-mono text-sm leading-7 ${
+          failed ? "text-danger" : "text-ink"
         }`}
       >
         {result || "No output was recorded for this run."}

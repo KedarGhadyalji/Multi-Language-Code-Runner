@@ -1,7 +1,6 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -23,13 +22,12 @@ export default class HistoryErrorBoundary extends Component<Props, { failed: boo
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div role="alert" className="bg-[#181825] rounded-xl p-8 ring-1 ring-gray-800/50 text-center">
-        <AlertTriangle className="size-8 text-red-400 mx-auto mb-3" />
-        <p className="text-gray-200 font-medium">We couldn&apos;t load your history.</p>
-        <p className="text-sm text-gray-400 mt-1">Check your connection and try again.</p>
+      <div role="alert" className="max-w-md rounded border border-danger p-6">
+        <p className="font-semibold text-danger">We couldn&apos;t load your history.</p>
+        <p className="mt-1 leading-7 text-muted">Check your connection and try again.</p>
         <button
           onClick={() => this.setState({ failed: false })}
-          className="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors"
+          className="btn btn-primary mt-4"
         >
           Try again
         </button>
