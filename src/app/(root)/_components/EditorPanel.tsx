@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import { defineMonacoThemes } from "../_constants";
 import { LANGUAGES } from "@/lib/languages";
 import { Editor } from "@monaco-editor/react";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import { RotateCcwIcon, TypeIcon } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useClerk } from "@clerk/nextjs";
-import { EditorPanelSkeleton } from "./EditorPanelSkeleton";
 import useMounted from "@/hooks/useMounted";
+import LanguageSelector from "./LanguageSelector";
+import ThemeSelector from "./ThemeSelector";
+import RunButton from "./RunButton";
 
 function EditorPanel() {
   const clerk = useClerk();
@@ -47,99 +47,98 @@ function EditorPanel() {
 
   if (!mounted) return null;
 
+  // Monaco needs a real font-family string, so read it from the CSS variable next/font sets.
+  const monoFont =
+    getComputedStyle(document.documentElement).getPropertyValue("--font-plex-mono").trim() ||
+    "monospace";
+
   return (
-    <div className="relative">
-      <div className="relative bg-[#12121a]/90 backdrop-blur rounded-xl border border-white/5 p-6">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e1e2e] ring-1 ring-white/5">
-              <Image
-                src={"/" + language + ".png"}
-                alt="Logo"
-                width={24}
-                height={24}
-              />
-            </div>
-            <div>
-              <h2 className="text-sm font-medium text-white">Code Editor</h2>
-              <p className="text-xs text-gray-500">
-                Write and execute your code
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            {/* Font Size Slider */}
-            <div className="flex items-center gap-3 px-3 py-2 bg-[#1e1e2e] rounded-lg ring-1 ring-white/5">
-              <TypeIcon className="size-4 text-gray-400" />
-              <div className="flex items-center gap-3">
-                <input
-                  type="range"
-                  min="12"
-                  max="24"
-                  value={fontSize}
-                  onChange={(e) =>
-                    handleFontSizeChange(parseInt(e.target.value))
-                  }
-                  className="w-20 h-1 bg-gray-600 rounded-lg cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-400 min-w-8 text-center">
-                  {fontSize}
-                </span>
-              </div>
-            </div>
+    <section
+      aria-labelledby="editor-heading"
+      className="flex min-w-0 flex-col rounded border border-line bg-surface"
+    >
+      <h2 id="editor-heading" className="sr-only">
+        Code editor
+      </h2>
 
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleRefresh}
-              className="p-2 bg-[#1e1e2e] hover:bg-[#2a2a3a] rounded-lg ring-1 ring-white/5 transition-colors"
-              aria-label="Reset to default code"
-            >
-              <RotateCcwIcon className="size-4 text-gray-400" />
-            </motion.button>
-
-          </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line p-4">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-4">
+          <LanguageSelector />
+          <ThemeSelector />
         </div>
 
-        {/* Editor  */}
-        <div className="relative group rounded-xl overflow-hidden ring-1 ring-white/5">
-          {clerk.loaded && (
-            <Editor
-              height="600px"
-              language={LANGUAGES[language].monacoLanguage}
-              onChange={handleEditorChange}
-              theme={theme}
-              beforeMount={defineMonacoThemes}
-              onMount={(editor) => setEditor(editor)}
-              options={{
-                minimap: { enabled: false },
-                fontSize,
-                automaticLayout: true,
-                scrollBeyondLastLine: false,
-                padding: { top: 16, bottom: 16 },
-                renderWhitespace: "selection",
-                fontFamily: '"Fira Code", "Cascadia Code", Consolas, monospace',
-                fontLigatures: true,
-                cursorBlinking: "smooth",
-                smoothScrolling: true,
-                contextmenu: true,
-                renderLineHighlight: "all",
-                lineHeight: 1.6,
-                letterSpacing: 0.5,
-                roundedSelection: true,
-                scrollbar: {
-                  verticalScrollbarSize: 8,
-                  horizontalScrollbarSize: 8,
-                },
-              }}
-            />
-          )}
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:flex-1">
+          <div className="flex items-center gap-1" role="group" aria-label="Font size">
+            <button
+              onClick={() => handleFontSizeChange(fontSize - 1)}
+              disabled={fontSize <= 12}
+              aria-label="Decrease font size"
+              className="btn btn-secondary px-3"
+            >
+              <Minus className="size-4" aria-hidden="true" />
+            </button>
+            <span className="w-10 text-center font-mono text-sm text-ink" aria-live="polite">
+              {fontSize}
+            </span>
+            <button
+              onClick={() => handleFontSizeChange(fontSize + 1)}
+              disabled={fontSize >= 24}
+              aria-label="Increase font size"
+              className="btn btn-secondary px-3"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+            </button>
+          </div>
 
-          {!clerk.loaded && <EditorPanelSkeleton />}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleRefresh}
+              aria-label="Reset to default code"
+              className="btn btn-secondary"
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Reset</span>
+            </button>
+            <RunButton />
+          </div>
         </div>
       </div>
-    </div>
+
+      <div className="min-h-0 flex-1">
+        {clerk.loaded ? (
+          <Editor
+            height="600px"
+            language={LANGUAGES[language].monacoLanguage}
+            onChange={handleEditorChange}
+            theme={theme}
+            beforeMount={defineMonacoThemes}
+            onMount={(editor) => setEditor(editor)}
+            loading={<p className="p-4 text-sm text-muted">Loading the editor...</p>}
+            options={{
+              minimap: { enabled: false },
+              fontSize,
+              automaticLayout: true,
+              scrollBeyondLastLine: false,
+              padding: { top: 16, bottom: 16 },
+              renderWhitespace: "selection",
+              fontFamily: monoFont,
+              fontLigatures: false,
+              cursorBlinking: "solid",
+              smoothScrolling: false,
+              contextmenu: true,
+              renderLineHighlight: "line",
+              lineHeight: 1.6,
+              scrollbar: {
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            }}
+          />
+        ) : (
+          <p className="p-4 text-sm text-muted">Loading the editor...</p>
+        )}
+      </div>
+    </section>
   );
 }
 export default EditorPanel;
