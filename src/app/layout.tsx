@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, Fraunces, IBM_Plex_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { ClerkProvider, ClerkLoading, ClerkLoaded } from "@clerk/nextjs";
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 
-// Archivo is a variable font with a width axis; the display class in globals.css widens it.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
-  axes: ["wdth"],
+  display: "swap",
+});
+
+// Fraunces is the headline face; it is a variable font with an optical-size axis.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -36,9 +43,13 @@ export default function RootLayout({
     <html
       suppressHydrationWarning
       lang="en"
-      className={`${archivo.variable} ${plexMono.variable} antialiased`}
+      className={`${archivo.variable} ${fraunces.variable} ${plexMono.variable} antialiased`}
     >
       <body className="min-h-screen bg-bench text-ink flex flex-col">
+        {/* Applies the saved light/dark choice before the first paint, so the page never flashes. */}
+        <Script id="color-mode" strategy="beforeInteractive">
+          {`try{if(localStorage.getItem("color-mode")==="dark")document.documentElement.dataset.mode="dark"}catch(e){}`}
+        </Script>
         <ClerkProvider>
           <ConvexClientProvider>
             <ClerkLoading>
