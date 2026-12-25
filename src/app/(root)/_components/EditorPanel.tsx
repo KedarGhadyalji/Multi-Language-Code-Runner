@@ -55,7 +55,7 @@ function EditorPanel() {
   return (
     <section
       aria-labelledby="editor-heading"
-      className="flex min-w-0 flex-col panel"
+      className="dark-scope panel flex min-w-0 flex-col"
     >
       <h2 id="editor-heading" className="sr-only">
         Code editor

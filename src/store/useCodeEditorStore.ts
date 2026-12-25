@@ -2,18 +2,21 @@ import { CodeEditorState } from "./../types/index";
 import { isSupportedLanguage } from "@/lib/languages";
 import { create } from "zustand";
 import { Monaco } from "@monaco-editor/react";
+import { THEMES } from "@/app/(root)/_constants";
 
 const getInitialState = () => {
   if (typeof window === "undefined") {
     return {
       language: "javascript",
       fontSize: 16,
-      theme: "workshop",
+      theme: "ink",
     };
   }
 
   const savedLanguage = localStorage.getItem("editor-language") || "javascript";
-  const savedTheme = localStorage.getItem("editor-theme") || "workshop";
+  // A saved theme that no longer exists (for example the old "workshop") falls back to Ink.
+  const storedTheme = localStorage.getItem("editor-theme");
+  const savedTheme = THEMES.some((t) => t.id === storedTheme) ? storedTheme! : "ink";
   const savedFontSize = localStorage.getItem("editor-font-size") || 16;
 
   return {
