@@ -171,6 +171,7 @@ tests/                         convex/, execute/ and ui/
 - **Output over 100,000 characters is not saved.** The run still returns its result, but the history entry is rejected and an error is logged on the server.
 - **Limits use fixed windows, in UTC.** The daily counters reset at 00:00 UTC, and a user can spend their per-minute allowance at the end of one minute and again at the start of the next.
 - **Capacity depends on your provider plan.** The shared daily budget exists to protect that plan.
+- **Speed is mostly the provider's.** Most of the wait after pressing Run is the execution service itself. To judge how fast the app feels, use `npm run build` then `npm start`: `npm run dev` compiles pages on demand and is much slower. When you deploy, set the Vercel function region to the one closest to your Convex deployment, because each run makes a database call.
 - **Sandboxing is the provider's.** This app never executes user code itself, so what the code can do is decided by JDoodle or OnlineCompiler.io.
 
 ## Contributing
