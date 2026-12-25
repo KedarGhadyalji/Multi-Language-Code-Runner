@@ -4,40 +4,15 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useConvexAuth, usePaginatedQuery } from "convex/react";
-import { ArrowLeft } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
-import Brand from "@/components/Brand";
-import ModeToggle from "@/components/ModeToggle";
+import LoadErrorBoundary from "@/components/LoadErrorBoundary";
+import PageShell from "@/components/PageShell";
 import { getLanguage } from "@/lib/languages";
-import HistoryErrorBoundary from "./HistoryErrorBoundary";
 import RunDetail from "./RunDetail";
 import { formatRunTime } from "./format";
 
 const PAGE_SIZE = 20;
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex-1 flex flex-col">
-      <header>
-        <div className="shell flex h-16 items-center justify-between gap-3">
-          <Brand />
-          <div className="flex items-center gap-3">
-            <ModeToggle />
-            <Link href="/" className="btn btn-secondary">
-              <ArrowLeft className="size-4" aria-hidden="true" /> Back to editor
-            </Link>
-          </div>
-        </div>
-        <div className="header-rule" aria-hidden="true" />
-      </header>
-      <div className="shell flex-1 py-8">
-        <h1 className="display text-4xl text-ink">Run history</h1>
-        <div className="mt-6">{children}</div>
-      </div>
-    </div>
-  );
-}
 
 function Loading() {
   return (
@@ -147,7 +122,7 @@ export default function HistoryClient() {
   const { isLoading, isAuthenticated } = useConvexAuth();
 
   return (
-    <Shell>
+    <PageShell title="Run history">
       {isLoading ? (
         <Loading />
       ) : !isAuthenticated ? (
@@ -158,10 +133,10 @@ export default function HistoryClient() {
           </Link>
         </Notice>
       ) : (
-        <HistoryErrorBoundary>
+        <LoadErrorBoundary what="your history">
           <HistoryList />
-        </HistoryErrorBoundary>
+        </LoadErrorBoundary>
       )}
-    </Shell>
+    </PageShell>
   );
 }
