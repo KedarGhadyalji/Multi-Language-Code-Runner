@@ -1,22 +1,25 @@
 "use client";
 
-import { UserButton, Show, SignInButton } from "@clerk/nextjs";
-import { History } from "lucide-react";
+import Link from "next/link";
+import { Show, SignInButton, useUser } from "@clerk/nextjs";
+import { UserRound } from "lucide-react";
 
 function HeaderProfileBtn() {
+  const { user } = useUser();
+
   return (
     <div className="flex items-center">
       {/* Renders only when the user is authenticated */}
       <Show when="signed-in">
-        <UserButton>
-          <UserButton.MenuItems>
-            <UserButton.Link
-              label="Run history"
-              labelIcon={<History className="size-4" />}
-              href="/history"
-            />
-          </UserButton.MenuItems>
-        </UserButton>
+        <Link href="/profile" aria-label="Your profile" title="Your profile" className="grid size-11 place-items-center rounded-full">
+          {user ? (
+            // A plain img: the avatar is already a small image served by Clerk's CDN.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.imageUrl} alt="" width={36} height={36} className="size-9 rounded-full border border-line" />
+          ) : (
+            <UserRound className="size-5" aria-hidden="true" />
+          )}
+        </Link>
       </Show>
 
       {/* Renders only when the user is logged out */}
