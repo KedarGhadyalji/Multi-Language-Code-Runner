@@ -1,4 +1,5 @@
 import { LANGUAGES } from "../../languages";
+import { readJson } from "./readJson";
 import { ProviderError, type Provider } from "./types";
 
 export const runJdoodle: Provider = async ({ language, code, signal }) => {
@@ -22,8 +23,10 @@ export const runJdoodle: Provider = async ({ language, code, signal }) => {
 
   let data: { output?: unknown; statusCode?: unknown; error?: unknown };
   try {
-    data = await res.json();
-  } catch {
+    data = await readJson(res);
+  } catch (e) {
+    if (e instanceof ProviderError) throw e;
+    if (signal.aborted) throw new ProviderError("timeout", "JDoodle request timed out");
     throw new ProviderError("upstream", `JDoodle returned non-JSON (HTTP ${res.status})`);
   }
 

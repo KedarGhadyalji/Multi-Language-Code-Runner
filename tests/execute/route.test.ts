@@ -27,6 +27,7 @@ const post = (body: unknown, init: RequestInit = {}) =>
     method: "POST",
     body: typeof body === "string" ? body : JSON.stringify(body),
     ...init,
+    headers: { "content-type": "application/json", ...init.headers },
   }));
 
 const valid = (over: object = {}) => ({ language: "python", version: "x", files: [{ content: "print(1)" }], ...over });
@@ -199,5 +200,50 @@ describe("POST /api/execute", () => {
     jdoodleOk();
     const res = await post(valid());
     expect(await res.text()).not.toMatch(/shh-secret|id-secret/);
+  });
+
+  it.each(["https://evil.example", "null"])("403s a post coming from another site (%s)", async (origin) => {
+    const res = await post(valid(), { headers: { origin } });
+    expect(res.status).toBe(403);
+    expect(consumeRun).not.toHaveBeenCalled();
+  });
+
+  it("accepts a post from its own site and tells caches not to store the reply", async () => {
+    jdoodleOk();
+    const res = await post(valid(), { headers: { origin: "http://localhost" } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("415s a body that is not declared as JSON", async () => {
+    const res = await post(valid(), { headers: { "content-type": "text/plain" } });
+    expect(res.status).toBe(415);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shortens long output before returning and saving it", async () => {
+    jdoodleOk("x".repeat(150_000));
+    const body = await (await post(valid())).json();
+    expect(body.run.output).toHaveLength(100_000);
+    expect(body.run.output.endsWith("output truncated")).toBe(true);
+    expect(recordRun.mock.calls[0][0].output).toHaveLength(100_000);
+  });
+
+  it("422s when the provider reply is far too large", async () => {
+    jdoodleOk("x".repeat(1_100_000));
+    const res = await post(valid());
+    expect(res.status).toBe(422);
+    expect(recordRun).not.toHaveBeenCalled();
+  });
+
+  it("keeps secrets and request details out of the logs", async () => {
+    jdoodleOk();
+    process.env.EXECUTION_SERVER_SECRET = "server-secret-value-987";
+    recordRun.mockRejectedValue(new Error("bad server-secret-value-987\nValue: { code: 'print(1)' }"));
+    await post(valid());
+    await vi.waitFor(() => expect(console.error).toHaveBeenCalled());
+    const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
+    expect(logged).not.toMatch(/server-secret-value|print\(1\)/);
+    delete process.env.EXECUTION_SERVER_SECRET;
   });
 });

@@ -5,7 +5,7 @@ export interface ProviderResult {
   stderr: string;
 }
 
-export type ProviderErrorKind = "config" | "timeout" | "upstream";
+export type ProviderErrorKind = "config" | "timeout" | "upstream" | "too_large";
 
 /** Safe-to-surface failure: `message` is generic, `detail` is for server logs only. */
 export class ProviderError extends Error {

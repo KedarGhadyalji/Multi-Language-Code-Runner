@@ -1,15 +1,36 @@
 import { auth } from "@clerk/nextjs/server";
 import { after, NextResponse } from "next/server";
-import { MAX_BODY_BYTES, PROVIDER_TIMEOUT_MS } from "../../../lib/execution/config";
+import { MAX_BODY_BYTES, MAX_OUTPUT_CHARS, PROVIDER_TIMEOUT_MS } from "../../../lib/execution/config";
 import { consumeRun, recordRun, type LimitDecision } from "../../../lib/execution/convexServer";
 import { getProvider, ProviderError } from "../../../lib/execution/providers";
 import { parseExecuteRequest } from "../../../lib/execution/validate";
+import { safeLog } from "../../../lib/safeLog";
 
 // Vercel: allow the provider call (20s) plus overhead.
 export const maxDuration = 30;
 
+// Replies hold a user's program output, so nothing along the way may store them.
+const NO_STORE = { "Cache-Control": "no-store" };
+
 const fail = (status: number, message: string, headers?: Record<string, string>) =>
-  NextResponse.json({ message }, { status, headers });
+  NextResponse.json({ message }, { status, headers: { ...NO_STORE, ...headers } });
+
+// Browsers send Origin on cross-site posts, so another website cannot run code as a signed-in user.
+// Tools without a browser send no Origin; they still need a valid session.
+function fromOtherSite(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? new URL(request.url).host;
+  try {
+    return new URL(origin).host !== host;
+  } catch {
+    return true;
+  }
+}
+
+const TRUNCATED = "\n... output truncated";
+const cap = (text: string) =>
+  text.length > MAX_OUTPUT_CHARS ? text.slice(0, MAX_OUTPUT_CHARS - TRUNCATED.length) + TRUNCATED : text;
 
 function humanDuration(seconds: number) {
   if (seconds < 90) return `${seconds} second${seconds === 1 ? "" : "s"}`;
@@ -28,6 +49,10 @@ export async function POST(request: Request) {
   // 1. Authentication: the middleware does not protect this route, so check here.
   const { userId } = await auth();
   if (!userId) return fail(401, "Please sign in to run code.");
+  if (fromOtherSite(request)) return fail(403, "Requests from other sites are not allowed.");
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return fail(415, "Content-Type must be application/json.");
+  }
 
   // 2. Body size, checked on the real text (Content-Length can lie or be absent).
   const declared = Number(request.headers.get("content-length") ?? 0);
@@ -55,7 +80,7 @@ export async function POST(request: Request) {
   try {
     decision = await consumeRun(userId);
   } catch (e) {
-    console.error("Rate limiter unavailable:", e);
+    console.error("Rate limiter unavailable:", safeLog(e));
     return fail(503, "Execution is temporarily unavailable. Please try again shortly.");
   }
   if (!decision.allowed) {
@@ -70,18 +95,20 @@ export async function POST(request: Request) {
     result = await getProvider()({ language: parsed.language, code: parsed.code, signal: controller.signal });
   } catch (e) {
     if (e instanceof ProviderError) {
-      console.error(`Execution provider failure [${e.kind}]:`, e.detail);
+      console.error(`Execution provider failure [${e.kind}]:`, safeLog(e.detail));
+      if (e.kind === "too_large") return fail(422, "Your program printed too much output. Print less and try again.");
       if (e.kind === "timeout") return fail(504, "The execution service timed out. Please try again.");
       return fail(e.kind === "config" ? 503 : 502, "The execution service is unavailable right now.");
     }
-    console.error("Unexpected execution error:", e);
+    console.error("Unexpected execution error:", safeLog(e));
     return fail(500, "Something went wrong while running your code.");
   } finally {
     clearTimeout(timer);
   }
 
   const failed = result.exitCode !== 0;
-  const output = result.stdout || (failed ? "" : "Code executed successfully with no output.");
+  const stderr = cap(result.stderr);
+  const output = cap(result.stdout) || (failed ? "" : "Code executed successfully with no output.");
 
   // 6. History is written here, server-side, so it reflects a run that really happened.
   // It happens after the response is sent, so the person does not wait for a second database round trip.
@@ -92,13 +119,13 @@ export async function POST(request: Request) {
         language: parsed.language,
         code: parsed.code,
         output: failed ? undefined : output,
-        error: failed ? result.stderr || result.stdout || `Exited with code ${result.exitCode}` : undefined,
+        error: failed ? stderr || cap(result.stdout) || `Exited with code ${result.exitCode}` : undefined,
       });
     } catch (e) {
-      console.error("Failed to record execution history:", e);
+      console.error("Failed to record execution history:", safeLog(e));
     }
   });
 
   // Response keeps the existing { run: { code, output, stderr } } contract the store reads.
-  return NextResponse.json({ run: { code: result.exitCode, output, stderr: result.stderr } });
+  return NextResponse.json({ run: { code: result.exitCode, output, stderr } }, { headers: NO_STORE });
 }

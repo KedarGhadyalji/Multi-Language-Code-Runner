@@ -1,4 +1,5 @@
 import { LANGUAGES } from "../../languages";
+import { readJson } from "./readJson";
 import { ProviderError, type Provider } from "./types";
 
 const ENDPOINT = "https://api.onlinecompiler.io/api/v2/piston/execute";
@@ -31,8 +32,10 @@ export const runOnlineCompiler: Provider = async ({ language, code, signal }) =>
 
   let data: { run?: PistonRun; message?: unknown };
   try {
-    data = await res.json();
-  } catch {
+    data = await readJson(res);
+  } catch (e) {
+    if (e instanceof ProviderError) throw e;
+    if (signal.aborted) throw new ProviderError("timeout", "OnlineCompiler request timed out");
     throw new ProviderError("upstream", `OnlineCompiler returned non-JSON (HTTP ${res.status})`);
   }
   if (!res.ok || !data.run) {
