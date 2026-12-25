@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Archivo, Fraunces, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
+import { preconnect } from "react-dom";
 import "./globals.css";
-import { ClerkProvider, ClerkLoading, ClerkLoaded } from "@clerk/nextjs";
+import { ClerkProvider } from "@clerk/nextjs";
 import ConvexClientProvider from "@/components/providers/ConvexClientProvider";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
@@ -39,6 +40,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The code editor (Monaco) is downloaded from this CDN; opening the connection early saves time.
+  preconnect("https://cdn.jsdelivr.net");
+
   return (
     <html
       suppressHydrationWarning
@@ -52,20 +56,9 @@ export default function RootLayout({
         </Script>
         <ClerkProvider>
           <ConvexClientProvider>
-            <ClerkLoading>
-              <div
-                role="status"
-                className="flex-1 min-h-screen grid place-items-center text-sm text-muted"
-              >
-                Loading...
-              </div>
-            </ClerkLoading>
-
-            <ClerkLoaded>
-              <main className="flex-1 flex flex-col w-full">
-                <PageTransition>{children}</PageTransition>
-              </main>
-            </ClerkLoaded>
+            <main className="flex-1 flex flex-col w-full">
+              <PageTransition>{children}</PageTransition>
+            </main>
           </ConvexClientProvider>
         </ClerkProvider>
         <Footer />
