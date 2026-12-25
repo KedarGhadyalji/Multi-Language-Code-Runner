@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
+import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
 
 export const metadata: Metadata = {
   title: "Privacy - Multi-Language Code Runner",
@@ -52,9 +53,10 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        Your run history is kept until you delete a run from the History page or delete your
-        account. When your Clerk account is deleted, we receive a notice from Clerk and delete
-        all of your runs.
+        We keep your latest {MAX_SAVED_RUNS} runs, or fewer if they are very large. Older runs are
+        deleted automatically when new ones are saved, and you can delete any run from the History
+        page. When your Clerk account is deleted, we receive a notice from Clerk and delete all of
+        your runs.
       </p>
 
       <h2>What we do not do</h2>

@@ -4,6 +4,7 @@ import Brand from "@/components/Brand";
 import ModeToggle from "@/components/ModeToggle";
 import { LANGUAGES, LANGUAGE_IDS } from "@/lib/languages";
 import { MAX_CODE_CHARS, PROVIDER_TIMEOUT_MS } from "@/lib/execution/config";
+import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
 
 // What happens when you press Run, in the order it happens. Each line is true of the code in
 // src/app/api/execute/route.ts.
@@ -22,7 +23,7 @@ const STEPS = [
   },
   {
     title: "The result is saved to your history",
-    body: "Your code and its output are kept until you delete them. You can reopen any past run in the editor.",
+    body: `Your latest ${MAX_SAVED_RUNS} runs are kept with their output. You can reopen any of them in the editor or delete it.`,
   },
 ];
 
@@ -163,7 +164,7 @@ export default function Landing() {
                 className={`flex items-center gap-3 rounded-md border-[1.5px] border-ink bg-surface px-3 py-2.5 shadow-[3px_3px_0_var(--c-shadow)] ${i % 2 ? "rotate-1" : "-rotate-1"}`}
               >
                 <span className="grid size-9 shrink-0 place-items-center rounded border border-line bg-[#fffdf8]">
-                  <Image src={LANGUAGES[id].logoPath} alt="" width={22} height={22} className="size-[22px] object-contain" />
+                  <Image src={LANGUAGES[id].logoPath} alt="" width={22} height={22} className="size-5.5 object-contain" />
                 </span>
                 <span className="font-mono text-sm text-ink">{LANGUAGES[id].label}</span>
               </li>

@@ -11,6 +11,7 @@ import PageShell from "@/components/PageShell";
 import { getLanguage } from "@/lib/languages";
 import RunDetail from "./RunDetail";
 import { formatRunTime } from "./format";
+import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
 
 const PAGE_SIZE = 20;
 
@@ -51,6 +52,7 @@ function HistoryList() {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
       <div className={selectedId ? "hidden lg:block" : ""}>
+        <p className="mb-3 text-sm text-muted">Your latest {MAX_SAVED_RUNS} runs are kept.</p>
         <ul className="divide-y divide-line panel">
           {results.map((run) => {
             const config = getLanguage(run.language);
