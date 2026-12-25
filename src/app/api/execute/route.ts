@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { MAX_BODY_BYTES, PROVIDER_TIMEOUT_MS } from "../../../lib/execution/config";
 import { consumeRun, recordRun, type LimitDecision } from "../../../lib/execution/convexServer";
 import { getProvider, ProviderError } from "../../../lib/execution/providers";
@@ -84,17 +84,20 @@ export async function POST(request: Request) {
   const output = result.stdout || (failed ? "" : "Code executed successfully with no output.");
 
   // 6. History is written here, server-side, so it reflects a run that really happened.
-  try {
-    await recordRun({
-      userId,
-      language: parsed.language,
-      code: parsed.code,
-      output: failed ? undefined : output,
-      error: failed ? result.stderr || result.stdout || `Exited with code ${result.exitCode}` : undefined,
-    });
-  } catch (e) {
-    console.error("Failed to record execution history:", e);
-  }
+  // It happens after the response is sent, so the person does not wait for a second database round trip.
+  after(async () => {
+    try {
+      await recordRun({
+        userId,
+        language: parsed.language,
+        code: parsed.code,
+        output: failed ? undefined : output,
+        error: failed ? result.stderr || result.stdout || `Exited with code ${result.exitCode}` : undefined,
+      });
+    } catch (e) {
+      console.error("Failed to record execution history:", e);
+    }
+  });
 
   // Response keeps the existing { run: { code, output, stderr } } contract the store reads.
   return NextResponse.json({ run: { code: result.exitCode, output, stderr: result.stderr } });

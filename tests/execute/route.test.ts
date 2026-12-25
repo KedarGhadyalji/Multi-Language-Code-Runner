@@ -4,6 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const authMock = vi.fn();
 vi.mock("@clerk/nextjs/server", () => ({ auth: () => authMock() }));
 
+// after() only works inside a real request, so the test runs its callback right away.
+vi.mock("next/server", async (orig) => ({
+  ...(await orig<typeof import("next/server")>()),
+  after: (fn: () => unknown) => void fn(),
+}));
+
 const consumeRun = vi.fn();
 const recordRun = vi.fn();
 vi.mock("../../src/lib/execution/convexServer", () => ({
@@ -180,6 +186,13 @@ describe("POST /api/execute", () => {
     jdoodleOk();
     recordRun.mockRejectedValue(new Error("convex write failed"));
     expect((await post(valid())).status).toBe(200);
+  });
+
+  it("does not wait for the history write before answering", async () => {
+    jdoodleOk();
+    recordRun.mockReturnValue(new Promise(() => {})); // never finishes
+    expect((await post(valid())).status).toBe(200);
+    expect(recordRun).toHaveBeenCalledTimes(1);
   });
 
   it("never sends credentials anywhere except the provider request body", async () => {
