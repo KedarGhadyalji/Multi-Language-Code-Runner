@@ -51,7 +51,7 @@ vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
-vi.mock("@monaco-editor/react", () => ({ Editor: () => null }));
+vi.mock("@monaco-editor/react", () => ({ Editor: () => null, loader: { config: vi.fn() } }));
 
 import HistoryClient from "../../src/app/(root)/history/_components/HistoryClient";
 import { useCodeEditorStore } from "../../src/store/useCodeEditorStore";

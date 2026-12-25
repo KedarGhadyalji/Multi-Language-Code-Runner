@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { defineMonacoThemes } from "../_constants";
 import { LANGUAGES } from "@/lib/languages";
 import { Editor } from "@monaco-editor/react";
+import "@/lib/monacoLoader";
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useClerk } from "@clerk/nextjs";
 import useMounted from "@/hooks/useMounted";
