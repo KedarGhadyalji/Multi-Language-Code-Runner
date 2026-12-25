@@ -15,6 +15,7 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 - **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and both providers all read from it.
 - **Monaco editor** with seven themes (Ink, the default, Paper, VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
 - **Run history** at `/history`: every run is saved with its output or error. You can open a past run back in the editor or delete it.
+- **Your profile** at `/profile`: your account, editable name, success rate, most-used languages and how many of today's runs you have used.
 - **Sign-in required** (Clerk). Anonymous users cannot run code.
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
@@ -38,7 +39,7 @@ flowchart LR
     N -->|"4. save the result"| C
     N -->|"output"| B
     B -->|"history queries, signed in"| C
-    K -->|"user created, updated, deleted"| C
+    K -->|"user deleted"| C
 ```
 
 1. The browser sends the code and language to `POST /api/execute`.
@@ -47,7 +48,7 @@ flowchart LR
 4. It sends the code to the configured provider with a 20 second timeout.
 5. It saves the result to Convex. History is written only by the server, using a shared secret, so it cannot be forged from the browser.
 6. The History page reads and deletes the signed-in user's own runs through Convex. Every query checks that the row belongs to the caller.
-7. A Clerk webhook keeps a copy of each user in Convex, and deletes that user's data when the Clerk account is deleted.
+7. A Clerk webhook deletes a user's run history when their Clerk account is deleted. Names and emails stay in Clerk and are not copied into Convex.
 
 ## Tech stack
 
@@ -104,7 +105,7 @@ Never commit `.env.local`, and never paste real keys into issues or pull request
 ### 3. Connect Clerk to Convex and set up the webhook
 
 - In Clerk, enable the Convex integration for your application (see the [Convex and Clerk guide](https://docs.convex.dev/auth/clerk)). Convex expects tokens for the application ID `convex`.
-- Create a webhook endpoint in Clerk that points to `https://<your-deployment>.convex.site/clerk-webhook` and subscribes to `user.created`, `user.updated` and `user.deleted`. Put its signing secret in `CLERK_WEBHOOK_SECRET` on Convex.
+- Create a webhook endpoint in Clerk that points to `https://<your-deployment>.convex.site/clerk-webhook` and subscribes to `user.deleted`. Put its signing secret in `CLERK_WEBHOOK_SECRET` on Convex.
 
 ### 4. Run it
 
@@ -135,7 +136,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 91 tests in 8 files: the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, users, the Clerk webhook) and the History page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 98 tests in 10 files: the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
@@ -146,20 +147,22 @@ src/
 ├── app/
 │   ├── (auth)/sign-in/        Clerk sign-in page with draggable stickers
 │   ├── (root)/                Landing page, editor page, header, output panel
-│   │   └── history/           Run history page
+│   │   ├── history/           Run history page
+│   │   └── profile/           Profile page
 │   ├── privacy/, terms/       Plain-language legal pages (drafts)
 │   ├── api/execute/route.ts   The only place code is sent to a provider
 │   └── layout.tsx
-├── components/                Brand, Footer, LegalPage, providers, page transitions
+├── components/                Brand, Footer, LegalPage, PageShell, providers, page transitions
 ├── lib/
 │   ├── languages.ts           Single source of truth for supported languages
 │   └── execution/             Limits, request validation, provider adapters
 └── store/                     Editor state (Zustand)
 convex/
-├── schema.ts                  users, codeExecutions, rateLimits
+├── schema.ts                  codeExecutions, rateLimits
 ├── codeExecutions.ts          record (server only), listMine, getMine, deleteMine
 ├── rateLimit.ts               Per-minute, per-day and shared daily limits
-├── users.ts                   Sync and delete users
+├── profile.ts                 Numbers for the profile page
+├── users.ts                   Delete a removed account's history
 ├── http.ts                    Clerk webhook (/clerk-webhook)
 └── crons.ts                   Daily clean-up of expired limit counters
 tests/                         convex/, execute/ and ui/

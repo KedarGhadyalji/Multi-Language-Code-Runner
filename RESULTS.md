@@ -4,14 +4,14 @@ This file records what has been checked on Multi-Language Code Runner and how. I
 
 ## 1. Automated checks
 
-Last run on 2026-12-23 by the maintainer, on Windows with Node 22.18.0 and Next.js 16.5.3.
+Last run on 2026-12-25 in a Linux workspace with Next.js 16.5.3. The build was run with the Google font download replaced, because that workspace cannot reach it.
 
 | Check | Command | Result |
 | --- | --- | --- |
 | Type-check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No warnings or errors |
-| Tests | `npm test` | 91 passed in 8 files |
-| Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
+| Tests | `npm test` | 98 passed in 10 files |
+| Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
 | Dependency audit | `npm audit` | 2 findings, see below |
 
 The same four checks run in GitHub Actions on every push to `main` and every pull request. Status of the latest run: see the badge in the README.
@@ -20,15 +20,17 @@ The same four checks run in GitHub Actions on every push to `main` and every pul
 
 | Area | File | Tests |
 | --- | --- | --- |
-| Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts` | 28 |
+| Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts` | 29 |
 | Provider adapters (JDoodle, OnlineCompiler.io) | `tests/execute/providers.test.ts` | 8 |
 | Language registry | `tests/execute/languages.test.ts` | 6 |
 | Run history (save, list, open, delete, ownership) | `tests/convex/codeExecutions.test.ts` | 16 |
 | Rate limiting | `tests/convex/rateLimit.test.ts` | 10 |
-| Clerk webhook | `tests/convex/http.test.ts` | 6 |
-| User sync and deletion | `tests/convex/users.test.ts` | 4 |
+| Clerk webhook | `tests/convex/http.test.ts` | 5 |
+| Account deletion | `tests/convex/users.test.ts` | 1 |
+| Profile stats | `tests/convex/profile.test.ts` | 4 |
 | History page components | `tests/ui/history.test.tsx` | 13 |
-| **Total** | | **91** |
+| Profile page components | `tests/ui/profile.test.tsx` | 6 |
+| **Total** | | **98** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
