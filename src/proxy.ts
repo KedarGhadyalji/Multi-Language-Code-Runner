@@ -1,6 +1,10 @@
 import { clerkMiddleware } from '@clerk/nextjs/server'
 
-export default clerkMiddleware()
+// The sites allowed to use a signed-in session, for example "https://example.com".
+// Set APP_ORIGINS in production (comma separated). Left empty, Clerk skips this check.
+const authorizedParties = process.env.APP_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean)
+
+export default clerkMiddleware(authorizedParties?.length ? { authorizedParties } : {})
 
 export const config = {
   matcher: [
