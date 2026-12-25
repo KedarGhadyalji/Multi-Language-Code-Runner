@@ -1,11 +1,36 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type MutationCtx } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
 import { assertServerSecret } from "./serverAuth";
+import { MAX_SAVED_CHARS, MAX_SAVED_RUNS } from "../src/lib/historyLimit";
 
 // Per-field size caps so a signed-in user cannot flood storage.
 export const MAX_CODE_CHARS = 50_000;
 export const MAX_OUTPUT_CHARS = 100_000;
+
+// Bounds the work of one save for an account that is far over the limit. The rest go on later saves.
+const MAX_DELETED_PER_SAVE = 100;
+
+// Deletes the user's oldest runs once there are too many of them, or they are too large in total.
+// The newest run is always kept.
+async function trimHistory(ctx: MutationCtx, userId: string) {
+  const newestFirst = ctx.db
+    .query("codeExecutions")
+    .withIndex("by_user_id", (q) => q.eq("userId", userId))
+    .order("desc");
+
+  const tooOld = [];
+  let seen = 0;
+  let chars = 0;
+  for await (const run of newestFirst) {
+    seen++;
+    chars += run.code.length + (run.output?.length ?? 0) + (run.error?.length ?? 0);
+    if (seen > MAX_SAVED_RUNS || (seen > 1 && chars > MAX_SAVED_CHARS)) tooOld.push(run._id);
+    const enough = tooOld.length >= MAX_DELETED_PER_SAVE || chars > MAX_SAVED_CHARS + 500_000;
+    if (tooOld.length && enough) break;
+  }
+  for (const id of tooOld) await ctx.db.delete(id);
+}
 
 // Written ONLY by the Next.js server after it has actually run the code, so history
 // cannot be forged from the browser. Guarded by the shared server secret.
@@ -32,6 +57,7 @@ export const record = mutation({
     }
 
     await ctx.db.insert("codeExecutions", doc);
+    await trimHistory(ctx, doc.userId);
   },
 });
 

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { api } from "../../convex/_generated/api";
 import { MAX_CODE_CHARS, MAX_PAGE_SIZE, PREVIEW_CHARS } from "../../convex/codeExecutions";
+import { MAX_SAVED_CHARS, MAX_SAVED_RUNS } from "../../src/lib/historyLimit";
 import { newTest, SECRET } from "./setup";
 
 const A = { subject: "user_A" };
@@ -158,3 +159,40 @@ describe("history list, detail and delete", () => {
   });
 });
 
+
+describe("history limit", () => {
+  const saved = (t: ReturnType<typeof newTest>) => t.run((ctx) => ctx.db.query("codeExecutions").collect());
+
+  it("keeps only the newest runs, without touching other users", async () => {
+    const t = newTest();
+    await t.mutation(api.codeExecutions.record, rec("user_B", "other"));
+    for (let i = 0; i < MAX_SAVED_RUNS + 2; i++) await t.mutation(api.codeExecutions.record, rec("user_A", `run ${i}`));
+    const rows = await saved(t);
+    const mine = rows.filter((r) => r.userId === "user_A").map((r) => r.code);
+    expect(mine).toHaveLength(MAX_SAVED_RUNS);
+    expect(mine).not.toContain("run 1");
+    expect(mine).toContain("run 2");
+    expect(rows.filter((r) => r.userId === "user_B")).toHaveLength(1);
+  });
+
+  it("trims a history that was already over the limit on the next save", async () => {
+    const t = newTest();
+    await t.run(async (ctx) => {
+      for (let i = 0; i < MAX_SAVED_RUNS + 30; i++) {
+        await ctx.db.insert("codeExecutions", { userId: "user_A", language: "go", code: "old" });
+      }
+    });
+    await t.mutation(api.codeExecutions.record, rec("user_A", "new"));
+    const rows = await saved(t);
+    expect(rows).toHaveLength(MAX_SAVED_RUNS);
+    expect(rows.map((r) => r.code)).toContain("new");
+  });
+
+  it("keeps fewer runs when they are very large", async () => {
+    const t = newTest();
+    const output = "x".repeat(100_000);
+    const fits = Math.floor(MAX_SAVED_CHARS / (output.length + 1));
+    for (let i = 0; i < fits + 3; i++) await t.mutation(api.codeExecutions.record, rec("user_A", "y", { output }));
+    expect(await saved(t)).toHaveLength(fits);
+  });
+});

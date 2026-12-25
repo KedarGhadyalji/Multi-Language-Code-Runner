@@ -31,7 +31,7 @@ vi.mock("next/image", () => ({
 import ProfileClient from "../../src/app/(root)/profile/_components/ProfileClient";
 
 const sample = (over: object = {}) => ({
-  runs: 4, failed: 1, hasOlder: false, lastRunAt: 1_700_000_000_000,
+  runs: 4, failed: 1, lastRunAt: 1_700_000_000_000,
   languages: [{ id: "python", count: 3 }, { id: "go", count: 1 }],
   today: { used: 2, limit: 10, resetsAt: Date.now() + 60_000 },
   ...over,

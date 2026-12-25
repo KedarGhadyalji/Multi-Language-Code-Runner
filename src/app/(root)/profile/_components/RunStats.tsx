@@ -29,14 +29,14 @@ export default function RunStats() {
     );
   }
 
-  const { runs, failed, hasOlder, lastRunAt, languages, today } = stats;
+  const { runs, failed, lastRunAt, languages, today } = stats;
   // A counter from a day that has ended no longer counts.
   const usedToday = today.resetsAt > openedAt ? today.used : 0;
 
   return (
     <div className="grid gap-6">
       <dl className="grid gap-4 sm:grid-cols-3">
-        <Stat label={hasOlder ? "Recent runs counted" : "Saved runs"} value={String(runs)} />
+        <Stat label="Saved runs" value={String(runs)} />
         <Stat label="Succeeded" value={runs ? `${Math.round(((runs - failed) / runs) * 100)}%` : "-"} />
         <Stat label="Runs used today" value={`${usedToday} of ${today.limit}`} />
       </dl>

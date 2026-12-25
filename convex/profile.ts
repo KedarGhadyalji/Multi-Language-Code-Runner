@@ -1,11 +1,7 @@
 import { ConvexError } from "convex/values";
 import { query } from "./_generated/server";
 import { getLimits } from "./rateLimit";
-
-// The stats look at the newest runs only, so the query stays fast and within Convex's read limit
-// however long the history grows.
-export const MAX_RUNS_COUNTED = 100;
-const MAX_CHARS_READ = 4_000_000;
+import { MAX_SAVED_RUNS } from "../src/lib/historyLimit";
 
 // Numbers for the signed-in user's profile page. userId is never taken from the client.
 export const mine = query({
@@ -15,27 +11,17 @@ export const mine = query({
     if (!identity) throw new ConvexError("Not authenticated");
     const userId = identity.subject;
 
-    let runs = 0;
-    let failed = 0;
-    let chars = 0;
-    let hasOlder = false;
-    let lastRunAt: number | null = null;
-    const perLanguage = new Map<string, number>();
-
-    const newestFirst = ctx.db
+    // History is capped, so this reads every saved run.
+    const saved = await ctx.db
       .query("codeExecutions")
       .withIndex("by_user_id", (q) => q.eq("userId", userId))
-      .order("desc");
+      .order("desc")
+      .take(MAX_SAVED_RUNS);
 
-    for await (const run of newestFirst) {
-      if (runs === MAX_RUNS_COUNTED || chars >= MAX_CHARS_READ) {
-        hasOlder = true;
-        break;
-      }
-      runs++;
-      chars += run.code.length + (run.output?.length ?? 0) + (run.error?.length ?? 0);
+    let failed = 0;
+    const perLanguage = new Map<string, number>();
+    for (const run of saved) {
       if (run.error !== undefined) failed++;
-      lastRunAt ??= run._creationTime;
       perLanguage.set(run.language, (perLanguage.get(run.language) ?? 0) + 1);
     }
 
@@ -47,10 +33,9 @@ export const mine = query({
       .unique();
 
     return {
-      runs,
+      runs: saved.length,
       failed,
-      hasOlder,
-      lastRunAt,
+      lastRunAt: saved[0]?._creationTime ?? null,
       languages: [...perLanguage]
         .map(([id, count]) => ({ id, count }))
         .sort((a, b) => b.count - a.count),
