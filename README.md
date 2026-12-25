@@ -136,7 +136,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 98 tests in 10 files: the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 112 tests in 11 files: the security headers, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
@@ -165,13 +165,19 @@ convex/
 ├── users.ts                   Delete a removed account's history
 ├── http.ts                    Clerk webhook (/clerk-webhook)
 └── crons.ts                   Daily clean-up of expired limit counters
-tests/                         convex/, execute/ and ui/
+tests/                         convex/, execute/, security/ and ui/
 ```
+
+## Security
+
+- Every page sends protective headers. The content security policy starts in report-only mode; set `CSP_ENFORCE=true` and rebuild once the browser console shows no reports.
+- Set `APP_ORIGINS` to your site address in production.
+- `/api/execute` accepts only JSON from this site, shortens very long output and keeps secrets and code out of its logs.
 
 ## Known limitations
 
 - **No input and one file per run.** There is no stdin, and each run is a single file.
-- **Output over 100,000 characters is not saved.** The run still returns its result, but the history entry is rejected and an error is logged on the server.
+- **Long output is shortened.** Output is cut at 100,000 characters, and a reply over 1 MB from the execution service is refused.
 - **Limits use fixed windows, in UTC.** The daily counters reset at 00:00 UTC, and a user can spend their per-minute allowance at the end of one minute and again at the start of the next.
 - **Capacity depends on your provider plan.** The shared daily budget exists to protect that plan.
 - **Speed is mostly the provider's.** Most of the wait after pressing Run is the execution service itself. To judge how fast the app feels, use `npm run build` then `npm start`: `npm run dev` compiles pages on demand and is much slower. When you deploy, set the Vercel function region to the one closest to your Convex deployment, because each run makes a database call.
