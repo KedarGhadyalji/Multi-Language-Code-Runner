@@ -58,7 +58,6 @@ describe("clerk webhook", () => {
     expect(res.status).toBe(400);
     expect(log).toHaveBeenCalledWith("Error verifying webhook:", expect.anything());
     log.mockRestore();
-    expect(await t.run((c) => c.db.query("users").collect())).toHaveLength(0);
   });
 
   it("verifies the raw body even with non-canonical JSON", async () => {
@@ -76,32 +75,20 @@ describe("clerk webhook", () => {
     expect(res.status).toBe(200);
   });
 
-  it("creates then updates a user using the primary email", async () => {
+  it("accepts events it has no use for without storing anything", async () => {
     const t = newTest();
-    let r = signed(userEvent("user.created"));
+    const r = signed(userEvent("user.created"));
     expect((await t.fetch("/clerk-webhook", { method: "POST", ...r })).status).toBe(200);
-    r = signed(userEvent("user.updated", { first_name: "Augusta" }));
-    expect((await t.fetch("/clerk-webhook", { method: "POST", ...r })).status).toBe(200);
-    const rows = await t.run((c) => c.db.query("users").collect());
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ email: "ada@x.com", name: "Augusta Lovelace" });
+    expect(await t.run((c) => c.db.query("codeExecutions").collect())).toHaveLength(0);
   });
 
-  it("does not crash for a user with no email address", async () => {
+  it("user.deleted removes that user's history and no one else's", async () => {
     const t = newTest();
-    const r = signed(userEvent("user.created", { email_addresses: [], primary_email_address_id: null }));
-    expect((await t.fetch("/clerk-webhook", { method: "POST", ...r })).status).toBe(200);
-    const rows = await t.run((c) => c.db.query("users").collect());
-    expect(rows[0].email).toBe("");
-  });
-
-  it("user.deleted removes the user and their history", async () => {
-    const t = newTest();
-    await t.fetch("/clerk-webhook", { method: "POST", ...signed(userEvent("user.created")) });
     await t.run((c) => c.db.insert("codeExecutions", { userId: "user_1", language: "go", code: "x" }));
+    await t.run((c) => c.db.insert("codeExecutions", { userId: "user_2", language: "go", code: "keep" }));
     const del = signed({ type: "user.deleted", data: { id: "user_1", deleted: true, object: "user" } });
     expect((await t.fetch("/clerk-webhook", { method: "POST", ...del })).status).toBe(200);
-    expect(await t.run((c) => c.db.query("users").collect())).toHaveLength(0);
-    expect(await t.run((c) => c.db.query("codeExecutions").collect())).toHaveLength(0);
+    const left = await t.run((c) => c.db.query("codeExecutions").collect());
+    expect(left.map((r) => r.userId)).toEqual(["user_2"]);
   });
 });

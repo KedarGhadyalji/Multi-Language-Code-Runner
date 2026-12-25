@@ -2,13 +2,6 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
-  users: defineTable({
-    userId: v.string(), // clerkId
-    email: v.string(),
-    name: v.string(),
-    isPro: v.optional(v.boolean()),
-  }).index("by_user_id", ["userId"]),
-
   codeExecutions: defineTable({
     userId: v.string(),
     language: v.string(),

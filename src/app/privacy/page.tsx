@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="24 December 2026">
+    <LegalPage title="Privacy" updated="25 December 2026">
       <p className="text-muted">
         This page describes, in plain language, what Multi-Language Code Runner does with your
         data. It is written from how the app actually works. It is not legal advice, and it has
@@ -18,8 +18,8 @@ export default function PrivacyPage() {
       <h2>What we store</h2>
       <ul>
         <li>
-          <strong>Your account.</strong> Sign-in is handled by Clerk. We keep a copy of your name
-          and email address, as Clerk reports them, in our database (Convex).
+          <strong>Your account.</strong> Sign-in is handled by Clerk, which holds your name,
+          email address and profile picture. We do not copy them into our own database.
         </li>
         <li>
           <strong>Your runs.</strong> Each time you press Run we save the language, your code, the
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
       <p>
         Your run history is kept until you delete a run from the History page or delete your
         account. When your Clerk account is deleted, we receive a notice from Clerk and delete
-        your stored name, email and all of your runs.
+        all of your runs.
       </p>
 
       <h2>What we do not do</h2>

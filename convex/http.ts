@@ -40,24 +40,6 @@ http.route({
       return new Response("Invalid signature", { status: 400 });
     }
 
-    if (evt.type === "user.created" || evt.type === "user.updated") {
-      const { id, email_addresses, primary_email_address_id, first_name, last_name } =
-        evt.data;
-
-      const primary =
-        email_addresses?.find((e) => e.id === primary_email_address_id) ??
-        email_addresses?.[0];
-      const email = primary?.email_address ?? "";
-      const name = `${first_name || ""} ${last_name || ""}`.trim();
-
-      try {
-        await ctx.runMutation(internal.users.syncUser, { userId: id, email, name });
-      } catch (error) {
-        console.error("Error syncing user:", error);
-        return new Response("Error syncing user", { status: 500 });
-      }
-    }
-
     if (evt.type === "user.deleted" && evt.data.id) {
       try {
         await ctx.runMutation(internal.users.deleteUserData, { userId: evt.data.id });
