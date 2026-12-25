@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KedarGhadyalji/Multi-Language-Code-Runner/actions/workflows/ci.yml/badge.svg)](https://github.com/KedarGhadyalji/Multi-Language-Code-Runner/actions/workflows/ci.yml)
 
-Write code in your browser, run it in one of ten languages, and keep a history of every run. Sign-in is required, and all runs are rate limited per user and across the whole app.
+Write code in your browser, run it in one of ten languages, and look back at your recent runs. Sign-in is required, and all runs are rate limited per user and across the whole app.
 
 Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is executed by a third-party service (JDoodle or OnlineCompiler.io), never on this app's own servers.
 
@@ -14,7 +14,7 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 
 - **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and both providers all read from it.
 - **Monaco editor** with seven themes (Ink, the default, Paper, VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
-- **Run history** at `/history`: every run is saved with its output or error. You can open a past run back in the editor or delete it.
+- **Run history** at `/history`: your latest 50 runs are saved with their output or error. You can open a past run back in the editor or delete it.
 - **Your profile** at `/profile`: your account, editable name, success rate, most-used languages and how many of today's runs you have used.
 - **Sign-in required** (Clerk). Anonymous users cannot run code.
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
@@ -136,7 +136,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 112 tests in 11 files: the security headers, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 114 tests in 11 files: the security headers, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
@@ -177,6 +177,7 @@ tests/                         convex/, execute/, security/ and ui/
 ## Known limitations
 
 - **No input and one file per run.** There is no stdin, and each run is a single file.
+- **History is limited.** Each user keeps their latest 50 runs (3 million characters at most); older ones are deleted when new runs are saved.
 - **Long output is shortened.** Output is cut at 100,000 characters, and a reply over 1 MB from the execution service is refused.
 - **Limits use fixed windows, in UTC.** The daily counters reset at 00:00 UTC, and a user can spend their per-minute allowance at the end of one minute and again at the start of the next.
 - **Capacity depends on your provider plan.** The shared daily budget exists to protect that plan.

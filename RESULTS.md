@@ -10,7 +10,7 @@ Last run on 2026-12-25 in a Linux workspace with Next.js 16.5.3. The build was r
 | --- | --- | --- |
 | Type-check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No warnings or errors |
-| Tests | `npm test` | 112 passed in 11 files |
+| Tests | `npm test` | 114 passed in 11 files |
 | Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
 | Dependency audit | `npm audit` | 2 findings, see below |
 
@@ -23,15 +23,15 @@ The same four checks run in GitHub Actions on every push to `main` and every pul
 | Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts` | 36 |
 | Provider adapters (JDoodle, OnlineCompiler.io) | `tests/execute/providers.test.ts` | 8 |
 | Language registry | `tests/execute/languages.test.ts` | 6 |
-| Run history (save, list, open, delete, ownership) | `tests/convex/codeExecutions.test.ts` | 16 |
+| Run history (save, list, open, delete, ownership) | `tests/convex/codeExecutions.test.ts` | 19 |
 | Rate limiting | `tests/convex/rateLimit.test.ts` | 10 |
 | Clerk webhook | `tests/convex/http.test.ts` | 5 |
 | Account deletion | `tests/convex/users.test.ts` | 2 |
-| Profile stats | `tests/convex/profile.test.ts` | 4 |
+| Profile stats | `tests/convex/profile.test.ts` | 3 |
 | History page components | `tests/ui/history.test.tsx` | 13 |
 | Profile page components | `tests/ui/profile.test.tsx` | 6 |
 | Security headers | `tests/security/headers.test.ts` | 6 |
-| **Total** | | **112** |
+| **Total** | | **114** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
