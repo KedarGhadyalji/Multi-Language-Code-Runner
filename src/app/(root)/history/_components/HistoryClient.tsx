@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import Brand from "@/components/Brand";
+import ModeToggle from "@/components/ModeToggle";
 import { getLanguage } from "@/lib/languages";
 import HistoryErrorBoundary from "./HistoryErrorBoundary";
 import RunDetail from "./RunDetail";
@@ -18,16 +19,20 @@ const PAGE_SIZE = 20;
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="border-b border-line">
-        <div className="shell flex h-16 items-center justify-between gap-4">
+      <header>
+        <div className="shell flex h-16 items-center justify-between gap-3">
           <Brand />
-          <Link href="/" className="btn btn-secondary">
-            <ArrowLeft className="size-4" aria-hidden="true" /> Back to editor
-          </Link>
+          <div className="flex items-center gap-3">
+            <ModeToggle />
+            <Link href="/" className="btn btn-secondary">
+              <ArrowLeft className="size-4" aria-hidden="true" /> Back to editor
+            </Link>
+          </div>
         </div>
+        <div className="header-rule" aria-hidden="true" />
       </header>
       <div className="shell flex-1 py-8">
-        <h1 className="display text-3xl text-ink">Run history</h1>
+        <h1 className="display text-4xl text-ink">Run history</h1>
         <div className="mt-6">{children}</div>
       </div>
     </div>
@@ -81,7 +86,7 @@ function HistoryList() {
                   onClick={() => setSelectedId(run._id)}
                   aria-current={selected ? "true" : undefined}
                   className={`block w-full border-l-4 p-4 text-left hover:bg-raised ${
-                    selected ? "border-amber bg-raised" : "border-transparent"
+                    selected ? "border-accent bg-raised" : "border-transparent"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
