@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/Brand";
+import ModeToggle from "@/components/ModeToggle";
 import { LANGUAGES, LANGUAGE_IDS } from "@/lib/languages";
 import { MAX_CODE_CHARS, PROVIDER_TIMEOUT_MS } from "@/lib/execution/config";
 
@@ -36,55 +37,63 @@ const SAMPLE_LINES = [
   [["}", ""]],
 ] as const;
 
-const tone = { k: "text-amber", s: "text-ok", "": "text-ink" } as const;
+const tone = { k: "text-accent", s: "text-ok", "": "text-ink" } as const;
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 export default function Landing() {
   return (
     <div className="flex flex-1 flex-col">
-      <div className="lamp overflow-hidden">
+      <div className="halftone overflow-hidden">
         <header>
-          <div className="shell flex h-16 items-center justify-between gap-4">
+          <div className="shell flex h-16 items-center justify-between gap-3">
             <Brand />
-            <Link href="/sign-in" className="btn btn-secondary">
-              Sign in
-            </Link>
+            <div className="flex items-center gap-3">
+              <ModeToggle />
+              <Link href="/sign-in" className="btn btn-secondary">
+                Sign in
+              </Link>
+            </div>
           </div>
           <div className="header-rule" aria-hidden="true" />
         </header>
 
-        <section className="shell grid gap-14 py-12 lg:grid-cols-12 lg:gap-8 lg:py-24">
-          <div className="min-w-0 lg:col-span-5">
-            <h1 className="display rise text-4xl text-ink sm:text-5xl lg:text-6xl">
+        <section className="shell grid gap-14 py-12 lg:grid-cols-12 lg:gap-10 lg:py-24">
+          <div className="min-w-0 lg:col-span-6">
+            <h1 className="display rise text-5xl text-ink sm:text-6xl lg:text-7xl">
               Run code in{" "}
-              <span className="bg-[linear-gradient(transparent_64%,rgb(230_162_60/0.5)_64%,rgb(230_162_60/0.5)_92%,transparent_92%)] px-1">
+              <span className="bg-[linear-gradient(transparent_60%,var(--c-slab)_60%,var(--c-slab)_90%,transparent_90%)] px-1 text-ink">
                 {LANGUAGE_IDS.length} languages
               </span>{" "}
               from your browser.
             </h1>
-            <p className="rise mt-6 max-w-md text-lg leading-8 text-muted" style={{ "--d": "120ms" } as React.CSSProperties}>
+            <p className="rise mt-7 max-w-md text-lg leading-8 text-muted" style={delay(120)}>
               Write a program in the editor, run it on a remote runner and read the output. Every
               run is saved to your history. You need an account to run code.
             </p>
-            <div className="rise mt-8" style={{ "--d": "240ms" } as React.CSSProperties}>
+            <div className="rise mt-9" style={delay(240)}>
               <Link href="/sign-in" className="btn btn-primary">
                 Sign in to run code
               </Link>
             </div>
           </div>
 
-          <figure className="min-w-0 lg:col-span-7">
-            <figcaption className="mb-3 text-sm text-muted">
+          <figure className="min-w-0 lg:col-span-6">
+            <figcaption className="mb-4 text-sm text-muted">
               Example: a JavaScript program and what it prints
             </figcaption>
-            <div className="relative pb-10">
-              <div className="panel rise shadow-[0_40px_80px_-30px_rgb(230_162_60/0.3)]" style={{ "--d": "200ms" } as React.CSSProperties}>
+            <div className="relative pb-12">
+              <div
+                className="dark-scope panel rise border-ink shadow-[9px_9px_0_var(--c-slab)]"
+                style={delay(200)}
+              >
                 <div className="panel-bar flex items-center gap-3 px-4 py-3">
                   <span aria-hidden="true" className="flex gap-1.5">
-                    <span className="size-2.5 rounded-full bg-amber" />
+                    <span className="size-2.5 rounded-full bg-accent" />
                     <span className="size-2.5 rounded-full bg-edge" />
                     <span className="size-2.5 rounded-full bg-edge" />
                   </span>
-                  <span className="rounded-md border border-line bg-bench px-2.5 py-1 font-mono text-xs text-ink">
+                  <span className="rounded border border-line bg-bench px-2.5 py-1 font-mono text-xs text-ink">
                     bench.js
                   </span>
                   <span className="ml-auto text-xs text-muted">JavaScript</span>
@@ -105,7 +114,7 @@ export default function Landing() {
                             <span key={j} className={tone[t]}>
                               {text}
                             </span>
-                          ))}
+                          ))}-mt-2
                         </span>
                       </span>
                     ))}
@@ -114,8 +123,8 @@ export default function Landing() {
               </div>
 
               <div
-                className="panel rise relative ml-auto mt-[-0.5rem] w-full -rotate-1 border-edge sm:-mt-2 sm:w-[78%] sm:translate-y-2"
-                style={{ "--d": "420ms" } as React.CSSProperties}
+                className="panel rise relative ml-auto -mt-2 w-full rotate-1 sm:w-[76%] sm:translate-y-3"
+                style={delay(420)}
               >
                 <div className="panel-bar flex items-center justify-between px-4 py-2.5">
                   <span className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -130,11 +139,11 @@ export default function Landing() {
                   className="overflow-x-auto p-4 font-mono text-sm leading-7 text-ink"
                 >
                   {SAMPLE_OUTPUT.split("\n").map((l, i) => (
-                    <span key={l} className="print block" style={{ "--d": `${900 + i * 280}ms` } as React.CSSProperties}>
+                    <span key={l} className="print block" style={delay(900 + i * 280)}>
                       {l}
                     </span>
                   ))}
-                  <span aria-hidden="true" className="blink inline-block h-[1em] w-2 translate-y-0.5 bg-amber" />
+                  <span aria-hidden="true" className="blink inline-block h-[1em] w-2 translate-y-0.5 bg-accent" />
                 </pre>
               </div>
             </div>
@@ -142,18 +151,18 @@ export default function Landing() {
         </section>
       </div>
 
-      <section aria-labelledby="langs" className="border-y border-line bg-surface">
+      <section aria-labelledby="langs" className="border-y-[3px] border-ink bg-raised">
         <div className="shell py-10">
-          <h2 id="langs" className="text-sm font-semibold text-muted">
-            Supported languages
+          <h2 id="langs" className="display text-2xl text-ink">
+            Supported languagessize-5.5
           </h2>
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {LANGUAGE_IDS.map((id) => (
+          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {LANGUAGE_IDS.map((id, i) => (
               <li
                 key={id}
-                className="flex items-center gap-3 rounded-lg border border-line bg-raised px-3 py-2.5 shadow-[0_1px_0_rgb(255_255_255/0.04)_inset,0_6px_12px_-8px_rgb(0_0_0/0.8)]"
+                className={`flex items-center gap-3 rounded-md border-[1.5px] border-ink bg-surface px-3 py-2.5 shadow-[3px_3px_0_var(--c-shadow)] ${i % 2 ? "rotate-1" : "-rotate-1"}`}
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-md bg-ink">
+                <span className="grid size-9 shrink-0 place-items-center rounded border border-line bg-[#fffdf8]">
                   <Image src={LANGUAGES[id].logoPath} alt="" width={22} height={22} className="size-[22px] object-contain" />
                 </span>
                 <span className="font-mono text-sm text-ink">{LANGUAGES[id].label}</span>
@@ -164,43 +173,37 @@ export default function Landing() {
       </section>
 
       <section className="shell py-16 lg:py-24">
-        <h2 className="display max-w-xl text-3xl text-ink sm:text-4xl">
+        <h2 className="display max-w-xl text-4xl text-ink sm:text-5xl">
           What happens when you press Run
         </h2>
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, i) => (
             <li
               key={step.title}
-              className={`panel relative p-6 ${i % 2 ? "lg:translate-y-6" : ""}`}
+              className={`panel p-6 ${i % 2 ? "lg:translate-y-6" : ""}`}
             >
-              <span
-                aria-hidden="true"
-                className="display pointer-events-none absolute right-4 top-3 select-none text-6xl text-amber/25"
-              >
-                {i + 1}
+              <span aria-hidden="true" className="display block text-5xl text-accent">
+                {String(i + 1).padStart(2, "0")}
               </span>
               <span className="sr-only">Step {i + 1}: </span>
-              <h3 className="relative pr-14 font-semibold text-ink">{step.title}</h3>
-              <p className="relative mt-2 leading-7 text-muted">{step.body}</p>
+              <h3 className="mt-3 font-semibold text-ink">{step.title}</h3>
+              <p className="mt-2 leading-7 text-muted">{step.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
       <section className="shell pb-16 lg:pb-24">
-        <div className="relative overflow-hidden rounded-2xl bg-amber text-bench shadow-[0_30px_60px_-30px_rgb(230_162_60/0.5)]">
-          <div className="tape h-2 opacity-70" aria-hidden="true" />
+        <div className="relative overflow-hidden rounded-lg border-[1.5px] border-ink bg-accent text-on-accent shadow-[8px_8px_0_var(--c-shadow)]">
+          <div className="tape h-3 opacity-60" aria-hidden="true" />
           <div className="flex flex-col items-start justify-between gap-6 p-8 sm:flex-row sm:items-center lg:p-12">
             <div>
-              <h2 className="display text-3xl sm:text-4xl">Pick up a language and try it.</h2>
+              <h2 className="display text-4xl sm:text-5xl">Pick a language and try it.</h2>
               <p className="mt-3 max-w-md text-lg leading-8">
                 Create an account, open the editor and press Run.
               </p>
             </div>
-            <Link
-              href="/sign-in"
-              className="btn bg-bench px-6 text-ink shadow-[0_3px_0_#000] hover:bg-surface active:translate-y-0.5 active:shadow-none"
-            >
+            <Link href="/sign-in" className="btn btn-secondary px-6">
               Sign in to run code
             </Link>
           </div>

@@ -8,7 +8,7 @@ export default function Brand() {
       Multi-Language Code Runner
       <span
         aria-hidden="true"
-        className="ml-2 inline-block h-[0.9em] w-2 bg-amber align-[-0.1em]"
+        className="ml-2 inline-block h-[0.9em] w-2 bg-accent align-[-0.1em]"
       />
     </Link>
   );

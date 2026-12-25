@@ -2,7 +2,7 @@ import Link from "next/link";
 
 function Footer() {
   return (
-    <footer className="mt-auto border-t border-line">
+    <footer className="mt-auto border-t-[3px] border-ink">
       <div className="shell flex flex-col gap-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>&copy; {new Date().getFullYear()} Multi-Language Code Runner</p>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">

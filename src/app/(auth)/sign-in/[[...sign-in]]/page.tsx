@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Brand from "@/components/Brand";
 import { useRef } from "react";
+import { useColorMode } from "@/hooks/useColorMode";
 
 // The ten language logos, scattered around the form. Each one can be dragged.
 const ALL_STICKERS = [
@@ -70,13 +71,42 @@ const ALL_STICKERS = [
   },
 ];
 
+// Clerk needs real color values, so the two palettes from globals.css are repeated here.
+const CLERK_COLORS = {
+  light: {
+    colorPrimary: "#c4301b",
+    colorPrimaryForeground: "#fffdf8",
+    colorBackground: "#fffdf8",
+    colorForeground: "#1b1a17",
+    colorMutedForeground: "#5a5346",
+    colorInput: "#fffdf8",
+    colorInputForeground: "#1b1a17",
+    colorBorder: "#857b69",
+    colorNeutral: "#1b1a17",
+    colorDanger: "#b3261e",
+  },
+  dark: {
+    colorPrimary: "#ff6a52",
+    colorPrimaryForeground: "#141311",
+    colorBackground: "#1d1b18",
+    colorForeground: "#f1ebdd",
+    colorMutedForeground: "#b0a898",
+    colorInput: "#141311",
+    colorInputForeground: "#f1ebdd",
+    colorBorder: "#7d7568",
+    colorNeutral: "#f1ebdd",
+    colorDanger: "#ff8f7e",
+  },
+} as const;
+
 export default function SignInPage() {
   const constraintsRef = useRef(null);
+  const mode = useColorMode();
 
   return (
     <div
       ref={constraintsRef}
-      className="lamp relative flex min-h-160 flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-6"
+      className="halftone relative flex min-h-160 flex-1 flex-col items-center justify-center overflow-hidden p-4 sm:p-6"
     >
       {ALL_STICKERS.map((sticker) => (
         <motion.div
@@ -90,7 +120,7 @@ export default function SignInPage() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
         >
-          <div className="h-full w-full rounded border border-line bg-ink p-3">
+          <div className="h-full w-full rounded border-[1.5px] border-ink bg-[#fffdf8] p-3 shadow-[4px_4px_0_var(--c-shadow)]">
             <Image
               src={sticker.src}
               alt={sticker.alt}
@@ -112,22 +142,13 @@ export default function SignInPage() {
           <SignIn
             appearance={{
               variables: {
-                colorPrimary: "#e6a23c",
-                colorPrimaryForeground: "#1a1713",
-                colorBackground: "#221e19",
-                colorForeground: "#ebe6dc",
-                colorMutedForeground: "#a8a094",
-                colorInput: "#1a1713",
-                colorInputForeground: "#ebe6dc",
-                colorBorder: "#70685a",
-                colorNeutral: "#ebe6dc",
-                colorDanger: "#ef8a73",
-                borderRadius: "0.25rem",
+                ...CLERK_COLORS[mode],
+                borderRadius: "0.375rem",
                 fontFamily: "var(--font-archivo), system-ui, sans-serif",
               },
               elements: {
                 rootBox: "w-full",
-                card: "w-full border border-line shadow-none",
+                card: "w-full border-[1.5px] border-ink shadow-[6px_6px_0_var(--c-shadow)]",
               },
             }}
           />
