@@ -13,13 +13,13 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 ## Features
 
 - **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and both providers all read from it.
-- **Monaco editor** with six themes (Workshop, the default, plus VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
+- **Monaco editor** with seven themes (Ink, the default, Paper, VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
 - **Run history** at `/history`: every run is saved with its output or error. You can open a past run back in the editor or delete it.
 - **Sign-in required** (Clerk). Anonymous users cannot run code.
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
 - **Landing page, Privacy and Terms** at `/`, `/privacy` and `/terms`. Signed-out visitors see a landing page with a sample program; the Privacy and Terms pages are plain-language drafts that should be reviewed before a public launch.
-- **Design:** a warm "workshop" look: charcoal surfaces with grain, a lamp-light glow and pegboard dots on the landing and sign-in pages, raised panels with depth, a tactile amber Run key, Archivo and IBM Plex Mono fonts (loaded through `next/font`), visible keyboard focus and reduced-motion support.
+- **Design:** a "Paper & Ink" look with a light/dark switch (light by default, saved in the browser). Warm newsprint paper, near-black ink and a vermilion accent; printed-plate panels with hard offset shadows; paper grain and halftone dots; headlines in Fraunces, body text in Archivo and code in IBM Plex Mono (all loaded through `next/font`). The editor and output stay dark in both modes. Keyboard focus is always visible and motion respects the reduced-motion setting.
 
 ## How it works
 
