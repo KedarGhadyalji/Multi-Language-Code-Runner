@@ -83,6 +83,7 @@ Fill in `.env.local`. These are read by Next.js:
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Both `/`. |
 | `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | Written by `npx convex dev` the first time you run it. |
 | `ONLINECOMPILER_API_KEY` | Your OnlineCompiler.io API key. |
+| `NEXT_PUBLIC_PRIVACY_EMAIL` | Optional. The address shown on the Privacy page for data requests. |
 | `EXECUTION_SERVER_SECRET` | A long random string. It must be identical here and in Convex (next table). |
 
 Convex functions do not read `.env.local`. Set these on your Convex deployment instead, with `npx convex env set NAME value` or in the Convex dashboard:
@@ -134,7 +135,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 120 tests in 12 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 125 tests in 13 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) the History and Profile page components, and the Privacy, Terms and sign-in wording. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
