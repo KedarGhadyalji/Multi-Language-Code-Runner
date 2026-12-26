@@ -10,11 +10,11 @@ Last run on 2026-12-26 in a Linux workspace with Next.js 16.5.3. The build was r
 | --- | --- | --- |
 | Type-check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No warnings or errors |
-| Tests | `npm test` | 118 passed in 11 files |
+| Tests | `npm test` | 122 passed in 12 files |
 | Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
 | Dependency audit | `npm audit` | 2 findings, see below |
 
-The same four checks run in GitHub Actions on every push to `main` and every pull request. Status of the latest run: see the badge in the README.
+Type-check, lint, tests, build and the dependency audit run in GitHub Actions on every push to `main` and every pull request, together with a secret scan of the Git history and CodeQL. Status of the latest run: see the badge in the README.
 
 ### Test inventory
 
@@ -31,13 +31,14 @@ The same four checks run in GitHub Actions on every push to `main` and every pul
 | History page components | `tests/ui/history.test.tsx` | 16 |
 | Profile page components | `tests/ui/profile.test.tsx` | 6 |
 | Security headers | `tests/security/headers.test.ts` | 6 |
-| **Total** | | **118** |
+| Audit rules and pinned actions | `tests/security/repository.test.ts` | 4 |
+| **Total** | | **122** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
 ### Dependency audit
 
-`npm audit` reports 2 findings: DOMPurify, reached through `monaco-editor`. The browser loads the same `monaco-editor` version (0.58.0) from the jsDelivr CDN, so assume the flagged code does reach users. `monaco-editor` pins that DOMPurify version, so the fix has to come from a new editor release.
+`npm audit` reports 2 findings: DOMPurify, reached through `monaco-editor`. The browser loads the same `monaco-editor` version (0.58.0) from the jsDelivr CDN, so assume the flagged code does reach users. `monaco-editor` pins that DOMPurify version, so the fix has to come from a new editor release. Both advisories need the DOMPurify option `SAFE_FOR_TEMPLATES`, which the editor reads but does not turn on. The high one is accepted in `scripts/audit-rules.mjs` until 2027-03-31; after that date the check fails until it is reviewed again.
 
 ## 2. What the code does
 

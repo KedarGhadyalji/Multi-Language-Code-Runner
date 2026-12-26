@@ -136,7 +136,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 118 tests in 11 files: the security headers, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 122 tests in 12 files: the security headers, the repository checks, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
@@ -173,6 +173,8 @@ tests/                         convex/, execute/, security/ and ui/
 - Every page sends protective headers. The content security policy starts in report-only mode; set `CSP_ENFORCE=true` and rebuild once the browser console shows no reports.
 - Set `APP_ORIGINS` to your site address in production.
 - `/api/execute` accepts only JSON from this site, shortens very long output and keeps secrets and code out of its logs.
+- On GitHub, every push and pull request is checked for leaked keys, vulnerable dependencies (`npm run audit:check`) and risky code (CodeQL). All of them also run weekly.
+- Report a security problem privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Known limitations
 
