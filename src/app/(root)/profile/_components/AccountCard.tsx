@@ -95,6 +95,9 @@ export default function AccountCard() {
           <button onClick={() => signOut({ redirectUrl: "/" })} className="btn btn-secondary">
             <LogOut className="size-4" aria-hidden="true" /> Sign out
           </button>
+          <p className="w-full text-sm text-muted">
+            To delete your account and run history, open Password and security.
+          </p>
         </div>
       )}
     </section>

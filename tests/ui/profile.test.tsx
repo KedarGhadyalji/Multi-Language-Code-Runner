@@ -56,6 +56,7 @@ describe("profile page", () => {
   it("shows the account and the run numbers", () => {
     render(<ProfileClient />);
     expect(screen.getByText("Ada Lovelace")).toBeTruthy();
+    expect(screen.getByText(/To delete your account/)).toBeTruthy();
     expect(screen.getByText("ada@example.com")).toBeTruthy();
     expect(screen.getByText("75%")).toBeTruthy();
     expect(screen.getByText("2 of 10")).toBeTruthy();
