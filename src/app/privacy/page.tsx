@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
+import PrivacyContact from "@/components/PrivacyContact";
 import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
 
 export const metadata: Metadata = {
@@ -12,73 +13,98 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy" updated="26 December 2026">
       <p className="text-muted">
         This page describes, in plain language, what Multi-Language Code Runner does with your
-        data. It is written from how the app actually works. It is not legal advice, and it has
-        not been reviewed by a lawyer.
+        personal data. It is written from how the app actually works. It is not legal advice, and
+        it has not been reviewed by a lawyer.
       </p>
 
-      <h2>What we store</h2>
+      <h2>What we collect, and why</h2>
       <ul>
         <li>
-          <strong>Your account.</strong> Sign-in is handled by Clerk, which holds your name,
-          email address and profile picture. We do not copy them into our own database.
+          <strong>Your account:</strong> name, email address, profile picture and sign-in details,
+          so that you can sign in and your runs stay yours. Clerk handles and stores these. We do
+          not copy your name or email into our own database.
         </li>
         <li>
-          <strong>Your runs.</strong> Each time you press Run we save the language, your code, the
-          output or error message, and the time. This is your run history.
+          <strong>Your runs:</strong> the language, your code, the output or error message and the
+          time, so that we can run your code and show you your history. We store these with your
+          account ID.
         </li>
         <li>
-          <strong>Usage counters.</strong> To enforce run limits we count your runs per minute and
-          per day against your user ID. Expired counters are deleted automatically once a day.
+          <strong>Usage counters:</strong> how many runs you made in the current minute and day,
+          with your account ID, to enforce the run limits.
         </li>
       </ul>
+      <p>
+        Please do not put personal information, passwords or API keys in your programs or their
+        output.
+      </p>
 
-      <h2>Who receives your code</h2>
-      <p>
-        When you run code, it is sent from our server to OnlineCompiler.io, a third-party code
-        execution service. That service receives your code and the language. We do not send it
-        your name, email or user ID. What it does with the code is covered by its own privacy
-        policy.
-      </p>
-      <p>
-        Because your code and its output are stored and sent to a third party, do not put
-        passwords, API keys or other secrets in your programs.
-      </p>
+      <h2>Who else handles it</h2>
+      <ul>
+        <li>
+          <strong>Clerk</strong> provides sign-in and holds your account.
+        </li>
+        <li>
+          <strong>Convex</strong> is the database that holds your run history and usage counters.
+        </li>
+        <li>
+          <strong>OnlineCompiler.io</strong> runs your code. Our server sends it your code and the
+          language, and not your name, email or account ID. Its{" "}
+          <a href="https://onlinecompiler.io/privacy" target="_blank" rel="noopener noreferrer">
+            privacy policy
+          </a>{" "}
+          says that it keeps each run&apos;s code, output, errors and the sending IP address (our
+          server&apos;s, not yours) for 365 days, on servers in the European Union.{" "}
+          <strong>Deleting a run or your account here does not delete that copy.</strong>
+        </li>
+        <li>
+          The company that hosts this site may keep ordinary server logs of requests, including IP
+          addresses.
+        </li>
+      </ul>
+      <p>These services may store data outside your country.</p>
 
       <h2>What stays in your browser</h2>
       <p>
         The editor remembers your draft for each language, your selected language, your theme and
-        your font size in your browser&apos;s local storage. This never leaves your device. Clerk
-        also sets the cookies it needs to keep you signed in.
+        your font size in your browser&apos;s local storage. The drafts stay on your device until
+        you run them. Clerk also sets the cookies it needs to keep you signed in.
       </p>
 
       <h2>How long we keep it</h2>
       <p>
         We keep your latest {MAX_SAVED_RUNS} runs, or fewer if they are very large. Older runs are
-        deleted automatically when new ones are saved, and you can download or delete your runs
-        from the History page. When your Clerk account is deleted, we receive a notice from Clerk and delete all of
-        your runs.
+        deleted when new ones are saved. When your account is deleted, we receive a notice from
+        Clerk and delete your run history and your usage counters. Other expired counters are
+        deleted once a day.
       </p>
+
+      <h2>Your choices and rights</h2>
+      <ul>
+        <li>See, download or delete your runs on the History page.</li>
+        <li>Change your name on the Profile page.</li>
+        <li>
+          Delete your account from the Profile page: open Password and security, then choose to
+          delete the account. This also withdraws your consent to our use of your data.
+        </li>
+        <li>
+          You can also ask us for a summary of your data, to correct or erase it, to name someone
+          to act for you, or to look into a complaint. We aim to reply within 30 days.
+        </li>
+      </ul>
+      <p>
+        If you are in India and are not satisfied with our answer, you may complain to the Data
+        Protection Board of India under the Digital Personal Data Protection Act, 2023.
+      </p>
+
+      <h2>Age</h2>
+      <p>You must be 18 or older to create an account.</p>
 
       <h2>What we do not do</h2>
-      <p>
-        There are no advertising or analytics scripts in this app, and we do not sell your data.
-        Like any web host, the service that hosts this site may keep ordinary server logs of
-        requests.
-      </p>
+      <p>There are no advertising or analytics scripts in this app, and we do not sell your data.</p>
 
-      <h2>Questions</h2>
-      <p>
-        This is an open source project. You can ask a question or report a problem by opening an
-        issue on{" "}
-        <a
-          href="https://github.com/KedarGhadyalji/Multi-Language-Code-Runner/issues"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub
-        </a>
-        .
-      </p>
+      <h2>Contact</h2>
+      <PrivacyContact />
     </LegalPage>
   );
 }
