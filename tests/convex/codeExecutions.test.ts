@@ -195,4 +195,15 @@ describe("history limit", () => {
     for (let i = 0; i < fits + 3; i++) await t.mutation(api.codeExecutions.record, rec("user_A", "y", { output }));
     expect(await saved(t)).toHaveLength(fits);
   });
+
+  it("reports when the history is full, for the caller only", async () => {
+    const t = newTest();
+    for (let i = 0; i < MAX_SAVED_RUNS - 1; i++) await t.mutation(api.codeExecutions.record, rec("user_A", "x"));
+    const status = () => t.withIdentity(A).query(api.codeExecutions.historyStatus, {});
+    expect(await status()).toEqual({ count: MAX_SAVED_RUNS - 1, full: false });
+    await t.mutation(api.codeExecutions.record, rec("user_A", "x"));
+    expect(await status()).toEqual({ count: MAX_SAVED_RUNS, full: true });
+    expect(await t.withIdentity(B).query(api.codeExecutions.historyStatus, {})).toEqual({ count: 0, full: false });
+    await expect(t.query(api.codeExecutions.historyStatus, {})).rejects.toThrow(/Not authenticated/);
+  });
 });

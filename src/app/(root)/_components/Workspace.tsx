@@ -1,5 +1,7 @@
 "use client";
 
+import ExportAllButton from "@/components/ExportAllButton";
+import HistoryFullNotice from "@/components/HistoryFullNotice";
 import useMounted from "@/hooks/useMounted";
 import Header from "./Header";
 import EditorPanel from "./EditorPanel";
@@ -15,6 +17,11 @@ export default function Workspace() {
     <div className="flex-1 flex flex-col">
       <Header />
       <h1 className="sr-only">Run code</h1>
+      <div className="shell pt-4 empty:hidden">
+        <HistoryFullNotice>
+          <ExportAllButton />
+        </HistoryFullNotice>
+      </div>
       <div className="shell grid flex-1 gap-4 py-4 lg:grid-cols-2">
         <EditorPanel />
         <OutputPanel />

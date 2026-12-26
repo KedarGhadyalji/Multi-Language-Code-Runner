@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
+import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { strFromU8, unzipSync } from "fflate";
 
 // The page talks to Convex, Next.js navigation and Monaco. Those are replaced with simple stand-ins
 // so the tests exercise the app's own screens: what shows while loading, empty, signed out or
@@ -28,6 +30,9 @@ const auth = { isLoading: false, isAuthenticated: true };
 let paged: Paged;
 let detail: Detail | null | undefined;
 let pagedThrows = false;
+let status: { count: number; full: boolean };
+const convexQuery = vi.fn();
+const download = vi.fn();
 const deleteMut = vi.fn();
 const push = vi.fn();
 
@@ -37,7 +42,9 @@ vi.mock("convex/react", () => ({
     if (pagedThrows) throw new Error("convex failed");
     return paged;
   },
-  useQuery: () => detail,
+  useQuery: (ref: FunctionReference<"query">) =>
+    getFunctionName(ref) === "codeExecutions:historyStatus" ? status : detail,
+  useConvex: () => ({ query: convexQuery }),
   useMutation: () => deleteMut,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -52,6 +59,11 @@ vi.mock("next/image", () => ({
   default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 vi.mock("@monaco-editor/react", () => ({ Editor: () => null, loader: { config: vi.fn() } }));
+
+vi.mock("../../src/lib/runExport", async (original) => ({
+  ...(await original<typeof import("../../src/lib/runExport")>()),
+  downloadFile: (...args: unknown[]) => download(...args),
+}));
 
 import HistoryClient from "../../src/app/(root)/history/_components/HistoryClient";
 import { useCodeEditorStore } from "../../src/store/useCodeEditorStore";
@@ -72,6 +84,9 @@ beforeEach(() => {
   auth.isLoading = false;
   auth.isAuthenticated = true;
   pagedThrows = false;
+  status = { count: 0, full: false };
+  convexQuery.mockReset();
+  download.mockReset();
   paged = done([]);
   detail = undefined;
   deleteMut.mockReset();
@@ -202,5 +217,45 @@ describe("history page", () => {
     expect(useCodeEditorStore.getState().openSaved("fortran", "x")).toBe(false);
     expect(localStorage.getItem("editor-code-fortran")).toBeNull();
     expect(localStorage.getItem("editor-language")).toBeNull();
+  });
+});
+
+describe("downloads and the full-history warning", () => {
+  const run: Detail = { _id: "r1", _creationTime: 1_700_000_000_000, language: "python", code: "print(1)", output: "1" };
+
+  it("warns only when the history is full", () => {
+    paged = done([row("r1")]);
+    const { unmount } = render(<HistoryClient />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    unmount();
+    status = { count: 50, full: true };
+    render(<HistoryClient />);
+    expect(screen.getByRole("alert").textContent).toContain("50 of 50");
+  });
+
+  it("downloads one run as a text file", () => {
+    paged = done([row("r1")]);
+    detail = run;
+    render(<HistoryClient />);
+    fireEvent.click(screen.getByRole("button", { name: /print/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Download .txt" }));
+    const [name, text] = download.mock.calls[0] as [string, string];
+    expect(name).toMatch(/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}_python\.txt$/);
+    expect(text).toContain("print(1)");
+  });
+
+  it("downloads every page of runs as one zip, keeping same-second runs apart", async () => {
+    paged = done([row("r1")]);
+    convexQuery.mockImplementation(async (ref: FunctionReference<"query">, args: { paginationOpts?: { cursor: string | null }; id?: string }) => {
+      if (getFunctionName(ref) === "codeExecutions:getMine") return { ...run, code: `code ${args.id}` };
+      const first = args.paginationOpts?.cursor === null;
+      return { page: [{ _id: first ? "a" : "b" }], isDone: !first, continueCursor: "next" };
+    });
+    render(<HistoryClient />);
+    fireEvent.click(screen.getByRole("button", { name: "Download all (.zip)" }));
+    await waitFor(() => expect(download).toHaveBeenCalled());
+    const files = unzipSync(download.mock.calls[0][1] as Uint8Array);
+    expect(Object.keys(files)).toHaveLength(2);
+    expect(Object.values(files).map((f) => strFromU8(f)).join()).toContain("code b");
   });
 });

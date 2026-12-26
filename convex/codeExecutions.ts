@@ -112,6 +112,27 @@ export const getMine = query({
   },
 });
 
+// Whether the caller's next run is likely to delete an old one, by count or by total size.
+export const historyStatus = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) throw new ConvexError("Not authenticated");
+
+    const saved = await ctx.db
+      .query("codeExecutions")
+      .withIndex("by_user_id", (q) => q.eq("userId", identity.subject))
+      .order("desc")
+      .take(MAX_SAVED_RUNS);
+    const chars = saved.reduce(
+      (sum, run) => sum + run.code.length + (run.output?.length ?? 0) + (run.error?.length ?? 0),
+      0,
+    );
+    const largestRun = MAX_CODE_CHARS + MAX_OUTPUT_CHARS;
+    return { count: saved.length, full: saved.length >= MAX_SAVED_RUNS || chars + largestRun > MAX_SAVED_CHARS };
+  },
+});
+
 // Deletes one of the caller's own runs. Someone else's run and a missing run give the
 // same error.
 export const deleteMine = mutation({
