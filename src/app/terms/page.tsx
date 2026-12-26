@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms" updated="24 December 2026">
+    <LegalPage title="Terms" updated="26 December 2026">
       <p className="text-muted">
         These are the rules for using Multi-Language Code Runner. They are written in plain
         language and have not been reviewed by a lawyer.
@@ -17,7 +17,7 @@ export default function TermsPage() {
 
       <h2>Using the service</h2>
       <ul>
-        <li>You need an account to run code.</li>
+        <li>You need an account to run code, and you must be 18 or older to create one.</li>
         <li>
           Do not use the service to attack, scan or overload other systems, to mine cryptocurrency,
           to run malware, or for anything illegal.
