@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { ArrowLeft, Check, Copy, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Trash2 } from "lucide-react";
 import { api } from "../../../../../convex/_generated/api";
 import type { Id } from "../../../../../convex/_generated/dataModel";
 import { useCodeEditorStore } from "@/store/useCodeEditorStore";
 import { getLanguage } from "@/lib/languages";
+import { downloadFile, runFileName, runToText } from "@/lib/runExport";
 import { formatRunTime } from "./format";
 
 interface Props {
@@ -115,6 +116,12 @@ export default function RunDetail({ id, onBack, onDeleted }: Props) {
             <Copy className="size-4" aria-hidden="true" />
           )}
           {copied ? "Copied" : "Copy code"}
+        </button>
+        <button
+          onClick={() => downloadFile(runFileName(run), runToText(run), "text/plain;charset=utf-8")}
+          className="btn btn-secondary"
+        >
+          <Download className="size-4" aria-hidden="true" /> Download .txt
         </button>
         {!confirming && (
           <button onClick={() => setConfirming(true)} className="btn btn-secondary text-danger">
