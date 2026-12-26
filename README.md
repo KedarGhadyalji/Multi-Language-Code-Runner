@@ -4,7 +4,7 @@
 
 Write code in your browser, run it in one of ten languages, and look back at your recent runs. Sign-in is required, and all runs are rate limited per user and across the whole app.
 
-Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is executed by a third-party service (JDoodle or OnlineCompiler.io), never on this app's own servers.
+Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is executed by a third-party service (OnlineCompiler.io), never on this app's own servers.
 
 <!-- Demo GIF: record a short screen capture, save it as docs/demo.gif, then replace this comment with:
 ![Demo](docs/demo.gif)
@@ -12,7 +12,7 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 
 ## Features
 
-- **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and both providers all read from it.
+- **Ten languages:** JavaScript, TypeScript, Python, Java, Go, Rust, C++, C#, Ruby and Swift. The list lives in one file, [`src/lib/languages.ts`](src/lib/languages.ts), and the editor, the API and the execution service adapter all read from it.
 - **Monaco editor** with seven themes (Ink, the default, Paper, VS Dark, VS Light, GitHub Dark, Monokai and Solarized Dark), adjustable font size and a reset-to-default button. Your code, language, theme and font size are remembered in the browser.
 - **Run history** at `/history`: your latest 50 runs are saved with their output or error. You can open a past run back in the editor, download it as `.txt` (or all of them as a `.zip`) or delete it. A warning appears once the history is full.
 - **Your profile** at `/profile`: your account, editable name, success rate, most-used languages and how many of today's runs you have used.
@@ -29,7 +29,7 @@ flowchart LR
     B["Browser: editor and history page"]
     N["Next.js route: POST /api/execute"]
     C[("Convex")]
-    P["Execution provider: JDoodle or OnlineCompiler.io"]
+    P["OnlineCompiler.io"]
     K["Clerk"]
 
     B -->|"code and language"| N
@@ -45,7 +45,7 @@ flowchart LR
 1. The browser sends the code and language to `POST /api/execute`.
 2. The route checks the Clerk session itself, then validates the request (language allow-list, code size, body size).
 3. It asks Convex to check and use one run against the per-minute, per-day and shared daily limits. A refused request is never sent to the provider and does not use up quota.
-4. It sends the code to the configured provider with a 20 second timeout.
+4. It sends the code to OnlineCompiler.io with a 20 second timeout.
 5. It saves the result to Convex. History is written only by the server, using a shared secret, so it cannot be forged from the browser.
 6. The History page reads and deletes the signed-in user's own runs through Convex. Every query checks that the row belongs to the caller.
 7. A Clerk webhook deletes a user's run history when their Clerk account is deleted. Names and emails stay in Clerk and are not copied into Convex.
@@ -56,7 +56,7 @@ Next.js 16 (App Router), React 19, TypeScript, Clerk, Convex, Monaco editor, Zus
 
 ## Getting started
 
-You need accounts for [Clerk](https://clerk.com), [Convex](https://convex.dev) and one execution provider (JDoodle or OnlineCompiler.io).
+You need accounts for [Clerk](https://clerk.com), [Convex](https://convex.dev) and [OnlineCompiler.io](https://onlinecompiler.io).
 
 **Node.js:** 22 is recommended (CI uses it). The app itself needs 20.9 or newer, and the test suite needs 20.19 or newer (or 22.13 or newer).
 
@@ -82,9 +82,7 @@ Fill in `.env.local`. These are read by Next.js:
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Both `/sign-in`. |
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Both `/`. |
 | `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | Written by `npx convex dev` the first time you run it. |
-| `EXECUTION_PROVIDER` | `jdoodle` (the default if unset) or `onlinecompiler`. |
-| `JDOODLE_CLIENT_ID`, `JDOODLE_CLIENT_SECRET` | Only if the provider is `jdoodle`. |
-| `ONLINECOMPILER_API_KEY` | Only if the provider is `onlinecompiler`. |
+| `ONLINECOMPILER_API_KEY` | Your OnlineCompiler.io API key. |
 | `EXECUTION_SERVER_SECRET` | A long random string. It must be identical here and in Convex (next table). |
 
 Convex functions do not read `.env.local`. Set these on your Convex deployment instead, with `npx convex env set NAME value` or in the Convex dashboard:
@@ -98,7 +96,7 @@ Convex functions do not read `.env.local`. Set these on your Convex deployment i
 | `RATE_LIMIT_PER_DAY` | Optional. Runs per user per UTC day. Default 10. |
 | `RATE_LIMIT_GLOBAL_PER_DAY` | Optional. Runs for all users together per UTC day. Default 20. |
 
-The rate limit defaults are deliberately low, sized for a free plan of 22 runs a day. Raise them if your provider plan allows more.
+The rate limit defaults are deliberately low. Raise them if your OnlineCompiler.io plan allows more.
 
 Never commit `.env.local`, and never paste real keys into issues or pull requests. `.env.sample` holds names only.
 
@@ -136,7 +134,7 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 ## Tests and CI
 
-`npm test` runs 122 tests in 12 files: the security headers, the repository checks, the execute route, both provider adapters, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 120 tests in 12 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) and the History and Profile page components. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
@@ -155,7 +153,7 @@ src/
 ├── components/                Brand, Footer, LegalPage, PageShell, providers, page transitions
 ├── lib/
 │   ├── languages.ts           Single source of truth for supported languages
-│   └── execution/             Limits, request validation, provider adapters
+│   └── execution/             Limits, request validation, provider adapter
 └── store/                     Editor state (Zustand)
 convex/
 ├── schema.ts                  codeExecutions, rateLimits
@@ -184,7 +182,7 @@ tests/                         convex/, execute/, security/ and ui/
 - **Limits use fixed windows, in UTC.** The daily counters reset at 00:00 UTC, and a user can spend their per-minute allowance at the end of one minute and again at the start of the next.
 - **Capacity depends on your provider plan.** The shared daily budget exists to protect that plan.
 - **Speed is mostly the provider's.** Most of the wait after pressing Run is the execution service itself. To judge how fast the app feels, use `npm run build` then `npm start`: `npm run dev` compiles pages on demand and is much slower. When you deploy, set the Vercel function region to the one closest to your Convex deployment, because each run makes a database call.
-- **Sandboxing is the provider's.** This app never executes user code itself, so what the code can do is decided by JDoodle or OnlineCompiler.io.
+- **Sandboxing is the provider's.** This app never executes user code itself, so what the code can do is decided by OnlineCompiler.io.
 
 ## Contributing
 

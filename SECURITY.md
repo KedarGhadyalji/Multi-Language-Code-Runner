@@ -12,7 +12,7 @@ I maintain this project on my own and aim to reply within 7 days.
 
 ## What is covered
 
-The code on the `main` branch. Problems inside Clerk, Convex, JDoodle or OnlineCompiler.io should be reported to those services.
+The code on the `main` branch. Problems inside Clerk, Convex or OnlineCompiler.io should be reported to those services.
 
 ## Testing rules
 

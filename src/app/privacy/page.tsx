@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="25 December 2026">
+    <LegalPage title="Privacy" updated="26 December 2026">
       <p className="text-muted">
         This page describes, in plain language, what Multi-Language Code Runner does with your
         data. It is written from how the app actually works. It is not legal advice, and it has
@@ -34,10 +34,10 @@ export default function PrivacyPage() {
 
       <h2>Who receives your code</h2>
       <p>
-        When you run code, it is sent from our server to a third-party code execution service
-        (JDoodle or OnlineCompiler.io, whichever this site is set up to use). That service
-        receives your code and the language. We do not send it your name, email or user ID. What
-        it does with the code is covered by its own privacy policy.
+        When you run code, it is sent from our server to OnlineCompiler.io, a third-party code
+        execution service. That service receives your code and the language. We do not send it
+        your name, email or user ID. What it does with the code is covered by its own privacy
+        policy.
       </p>
       <p>
         Because your code and its output are stored and sent to a third party, do not put

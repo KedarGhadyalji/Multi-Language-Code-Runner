@@ -10,7 +10,7 @@ Last run on 2026-12-26 in a Linux workspace with Next.js 16.5.3. The build was r
 | --- | --- | --- |
 | Type-check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No warnings or errors |
-| Tests | `npm test` | 122 passed in 12 files |
+| Tests | `npm test` | 120 passed in 12 files |
 | Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
 | Dependency audit | `npm audit` | 2 findings, see below |
 
@@ -21,7 +21,7 @@ Type-check, lint, tests, build and the dependency audit run in GitHub Actions on
 | Area | File | Tests |
 | --- | --- | --- |
 | Execute route (auth, validation, limits, provider errors) | `tests/execute/route.test.ts` | 36 |
-| Provider adapters (JDoodle, OnlineCompiler.io) | `tests/execute/providers.test.ts` | 8 |
+| Provider adapter (OnlineCompiler.io) and language list | `tests/execute/providers.test.ts` | 6 |
 | Language registry | `tests/execute/languages.test.ts` | 6 |
 | Run history (save, list, open, delete, ownership) | `tests/convex/codeExecutions.test.ts` | 20 |
 | Rate limiting | `tests/convex/rateLimit.test.ts` | 10 |
@@ -32,7 +32,7 @@ Type-check, lint, tests, build and the dependency audit run in GitHub Actions on
 | Profile page components | `tests/ui/profile.test.tsx` | 6 |
 | Security headers | `tests/security/headers.test.ts` | 6 |
 | Audit rules and pinned actions | `tests/security/repository.test.ts` | 4 |
-| **Total** | | **122** |
+| **Total** | | **120** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
@@ -96,7 +96,7 @@ Save images under `docs/` and link them here.
 
 - The editor, history page and Open in editor have not been tested by an automated browser test. Component tests cover the History page, but there is no end-to-end test.
 - Behaviour of each language with a real provider key has been checked by hand only for the languages the maintainer has tried.
-- How each provider behaves when its quota runs out or its key is wrong is covered by tests with simulated responses, not by real calls.
+- How the provider behaves when its quota runs out or its key is wrong is covered by tests with simulated responses, not by real calls.
 - The visual redesign was checked with screenshots and an accessibility scan (axe-core) of a test copy that replaced Clerk and Convex with stubs. The real Clerk sign-in form styling, the real Google font download and a real signed-in session have not been checked.
 - The Privacy and Terms pages are drafts written from what the app does. They have not been reviewed by a lawyer.
 - The GitHub Actions workflow depends on action versions (`checkout` and `setup-node`, both v5) that were chosen without being able to look up the latest releases.
