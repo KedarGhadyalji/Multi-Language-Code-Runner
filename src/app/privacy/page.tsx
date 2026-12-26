@@ -54,8 +54,8 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         We keep your latest {MAX_SAVED_RUNS} runs, or fewer if they are very large. Older runs are
-        deleted automatically when new ones are saved, and you can delete any run from the History
-        page. When your Clerk account is deleted, we receive a notice from Clerk and delete all of
+        deleted automatically when new ones are saved, and you can download or delete your runs
+        from the History page. When your Clerk account is deleted, we receive a notice from Clerk and delete all of
         your runs.
       </p>
 
