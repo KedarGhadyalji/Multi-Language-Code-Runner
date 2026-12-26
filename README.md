@@ -188,7 +188,7 @@ tests/                         convex/, execute/, security/ and ui/
 
 ## Contributing
 
-Direct commits to `main` are restricted. To contribute, fork the repository, create a branch, and open a pull request. CI must pass, and changes are reviewed before they are merged.
+To contribute, fork the repository, create a branch, and open a pull request. CI must pass, and changes are reviewed before they are merged.
 
 ## License
 
