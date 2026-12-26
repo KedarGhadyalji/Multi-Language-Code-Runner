@@ -6,8 +6,8 @@ import { assertServerSecret } from "./serverAuth";
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
 
-// Defaults are deliberately low (sized for a 22-runs/day JDoodle free plan).
-// Override in the Convex dashboard env vars when using a provider with more headroom.
+// Defaults are deliberately low, to suit a free execution plan.
+// Override in the Convex dashboard env vars if your plan allows more.
 export const DEFAULT_LIMITS = { perMinute: 5, perDay: 10, globalPerDay: 20 };
 
 function envInt(name: string, fallback: number) {

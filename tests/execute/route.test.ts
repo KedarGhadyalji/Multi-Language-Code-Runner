@@ -31,15 +31,13 @@ const post = (body: unknown, init: RequestInit = {}) =>
   }));
 
 const valid = (over: object = {}) => ({ language: "python", version: "x", files: [{ content: "print(1)" }], ...over });
-const jdoodleOk = (output = "1\n") =>
-  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ output, statusCode: 200, memory: "1", cpuTime: "0.1" }), { status: 200 }));
+const providerOk = (stdout = "1\n") =>
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ run: { stdout, stderr: "", code: 0 } }), { status: 200 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
-  process.env.EXECUTION_PROVIDER = "jdoodle";
-  process.env.JDOODLE_CLIENT_ID = "id-secret-123";
-  process.env.JDOODLE_CLIENT_SECRET = "shh-secret-456";
+  process.env.ONLINECOMPILER_API_KEY = "test-key";
   authMock.mockResolvedValue({ userId: "user_1" });
   consumeRun.mockResolvedValue({ allowed: true, remainingToday: 9 });
   recordRun.mockResolvedValue(undefined);
@@ -116,7 +114,7 @@ describe("POST /api/execute", () => {
   });
 
   it("runs the code, returns the result shape the editor expects and records history for the verified user", async () => {
-    jdoodleOk("hello\n");
+    providerOk("hello\n");
     const res = await post(valid());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ run: { code: 0, output: "hello\n", stderr: "" } });
@@ -125,8 +123,6 @@ describe("POST /api/execute", () => {
   });
 
   it("records a failed run that printed nothing with a readable reason", async () => {
-    process.env.EXECUTION_PROVIDER = "onlinecompiler";
-    process.env.ONLINECOMPILER_API_KEY = "oc-key-for-test";
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ run: { stdout: "", stderr: "", code: 3, status: "RE" } }), { status: 200 }),
     );
@@ -138,19 +134,19 @@ describe("POST /api/execute", () => {
   });
 
   it("does not mislabel output that merely contains the word 'error'", async () => {
-    jdoodleOk("0 errors found\n");
+    providerOk("0 errors found\n");
     const body = await (await post(valid())).json();
     expect(body.run.code).toBe(0);
   });
 
   it("ignores a client-supplied userId", async () => {
-    jdoodleOk();
+    providerOk();
     await post(valid({ userId: "someone_else" }));
     expect(recordRun).toHaveBeenCalledWith(expect.objectContaining({ userId: "user_1" }));
   });
 
   it.each([
-    ["upstream HTTP error", () => fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: "Daily limit reached", statusCode: 429 }), { status: 429 })), 502],
+    ["upstream HTTP error", () => fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ message: "Daily limit reached" }), { status: 429 })), 502],
     ["non-JSON upstream", () => fetchMock.mockResolvedValueOnce(new Response("<html>", { status: 200 })), 502],
     ["network failure", () => fetchMock.mockRejectedValueOnce(new Error("ECONNRESET")), 502],
   ])("maps provider failure (%s) to a generic error with no internals or credentials", async (_n, setup, status) => {
@@ -158,15 +154,15 @@ describe("POST /api/execute", () => {
     const res = await post(valid());
     expect(res.status).toBe(status);
     const text = await res.text();
-    expect(text).not.toMatch(/secret|ECONNRESET|JDoodle|Daily limit|id-secret/i);
+    expect(text).not.toMatch(/secret|ECONNRESET|OnlineCompiler|Daily limit|test-key/i);
     expect(recordRun).not.toHaveBeenCalled();
   });
 
-  it("returns 503 when provider credentials are missing, without leaking which", async () => {
-    delete process.env.JDOODLE_CLIENT_ID;
+  it("returns 503 when the provider key is missing, without saying so", async () => {
+    delete process.env.ONLINECOMPILER_API_KEY;
     const res = await post(valid());
     expect(res.status).toBe(503);
-    expect(await res.text()).not.toMatch(/JDOODLE|credentials/i);
+    expect(await res.text()).not.toMatch(/ONLINECOMPILER|key/i);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -184,22 +180,23 @@ describe("POST /api/execute", () => {
   });
 
   it("still returns the result if history recording fails", async () => {
-    jdoodleOk();
+    providerOk();
     recordRun.mockRejectedValue(new Error("convex write failed"));
     expect((await post(valid())).status).toBe(200);
   });
 
   it("does not wait for the history write before answering", async () => {
-    jdoodleOk();
+    providerOk();
     recordRun.mockReturnValue(new Promise(() => {})); // never finishes
     expect((await post(valid())).status).toBe(200);
     expect(recordRun).toHaveBeenCalledTimes(1);
   });
 
-  it("never sends credentials anywhere except the provider request body", async () => {
-    jdoodleOk();
+  it("sends the key to the provider only, never back to the browser", async () => {
+    providerOk();
     const res = await post(valid());
-    expect(await res.text()).not.toMatch(/shh-secret|id-secret/);
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("test-key");
+    expect(await res.text()).not.toContain("test-key");
   });
 
   it.each(["https://evil.example", "null"])("403s a post coming from another site (%s)", async (origin) => {
@@ -209,7 +206,7 @@ describe("POST /api/execute", () => {
   });
 
   it("accepts a post from its own site and tells caches not to store the reply", async () => {
-    jdoodleOk();
+    providerOk();
     const res = await post(valid(), { headers: { origin: "http://localhost" } });
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -222,7 +219,7 @@ describe("POST /api/execute", () => {
   });
 
   it("shortens long output before returning and saving it", async () => {
-    jdoodleOk("x".repeat(150_000));
+    providerOk("x".repeat(150_000));
     const body = await (await post(valid())).json();
     expect(body.run.output).toHaveLength(100_000);
     expect(body.run.output.endsWith("output truncated")).toBe(true);
@@ -230,14 +227,14 @@ describe("POST /api/execute", () => {
   });
 
   it("422s when the provider reply is far too large", async () => {
-    jdoodleOk("x".repeat(1_100_000));
+    providerOk("x".repeat(1_100_000));
     const res = await post(valid());
     expect(res.status).toBe(422);
     expect(recordRun).not.toHaveBeenCalled();
   });
 
   it("keeps secrets and request details out of the logs", async () => {
-    jdoodleOk();
+    providerOk();
     process.env.EXECUTION_SERVER_SECRET = "server-secret-value-987";
     recordRun.mockRejectedValue(new Error("bad server-secret-value-987\nValue: { code: 'print(1)' }"));
     await post(valid());

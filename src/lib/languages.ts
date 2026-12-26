@@ -1,23 +1,21 @@
 // The one place a language is defined. Everything else derives from this file:
 //   - the editor and its language picker (label, logo, Monaco mode, starter code)
 //   - the history page (label and logo)
-//   - the /api/execute allow-list and both code-run providers (provider names, file name)
+//   - the /api/execute allow-list and the execution service (its language name and file name)
 // To add a language, add one entry here and a logo in /public. Nothing else needs touching;
 // the tests in tests/execute/languages.test.ts fail if an entry is incomplete.
 //
 // This file must stay plain data with no React or Monaco imports, because the server route
 // imports it too.
 //
-// jdoodle.versionIndex values come from the original code and are UNVERIFIED against the
-// current JDoodle docs. onlinecompiler language names were checked against that vendor's public
-// runtimes list on 2026-12-21 ("csharp" is an alias there), but each language has not been run.
+// onlinecompiler language names were checked against that vendor's public runtimes list on
+// 2026-12-21 ("csharp" is an alias there).
 export interface LanguageDefinition {
   id: string;
   label: string;
   logoPath: string;
   monacoLanguage: string;
   defaultCode: string;
-  jdoodle: { language: string; versionIndex: string };
   onlinecompiler: { language: string; fileName: string };
 }
 
@@ -27,7 +25,6 @@ export const LANGUAGES: Record<string, LanguageDefinition> = {
     label: "JavaScript",
     logoPath: "/javascript.png",
     monacoLanguage: "javascript",
-    jdoodle: { language: "nodejs", versionIndex: "5" },
     onlinecompiler: { language: "javascript", fileName: "main.js" },
     defaultCode: `// JavaScript Playground
 const numbers = [1, 2, 3, 4, 5];
@@ -50,7 +47,6 @@ console.log('Sum of numbers:', sum);`,
     label: "TypeScript",
     logoPath: "/typescript.png",
     monacoLanguage: "typescript",
-    jdoodle: { language: "typescript", versionIndex: "1" },
     onlinecompiler: { language: "typescript", fileName: "main.ts" },
     defaultCode: `// TypeScript Playground
 interface NumberArray {
@@ -88,7 +84,6 @@ console.log('Sum of numbers:', math.sum());`,
     label: "Python",
     logoPath: "/python.png",
     monacoLanguage: "python",
-    jdoodle: { language: "python3", versionIndex: "5" },
     onlinecompiler: { language: "python", fileName: "main.py" },
     defaultCode: `# Python Playground
 numbers = [1, 2, 3, 4, 5]
@@ -111,7 +106,6 @@ print(f"Sum of numbers: {numbers_sum}")`,
     label: "Java",
     logoPath: "/java.png",
     monacoLanguage: "java",
-    jdoodle: { language: "java", versionIndex: "4" },
     onlinecompiler: { language: "java", fileName: "Main.java" },
     defaultCode: `public class Main {
   public static void main(String[] args) {
@@ -154,7 +148,6 @@ print(f"Sum of numbers: {numbers_sum}")`,
     label: "Go",
     logoPath: "/go.png",
     monacoLanguage: "go",
-    jdoodle: { language: "go", versionIndex: "4" },
     onlinecompiler: { language: "go", fileName: "main.go" },
     defaultCode: `package main
 
@@ -196,7 +189,6 @@ func main() {
     label: "Rust",
     logoPath: "/rust.png",
     monacoLanguage: "rust",
-    jdoodle: { language: "rust", versionIndex: "4" },
     onlinecompiler: { language: "rust", fileName: "main.rs" },
     defaultCode: `fn main() {
     // Create vector
@@ -230,7 +222,6 @@ func main() {
     label: "C++",
     logoPath: "/cpp.png",
     monacoLanguage: "cpp",
-    jdoodle: { language: "cpp17", versionIndex: "1" },
     onlinecompiler: { language: "c++", fileName: "main.cpp" },
     defaultCode: `#include <iostream>
 #include <vector>
@@ -275,7 +266,6 @@ int main() {
     label: "C#",
     logoPath: "/csharp.png",
     monacoLanguage: "csharp",
-    jdoodle: { language: "csharp", versionIndex: "4" },
     onlinecompiler: { language: "csharp", fileName: "Program.cs" },
     defaultCode: `using System;
 using System.Linq;
@@ -307,7 +297,6 @@ class Program {
     label: "Ruby",
     logoPath: "/ruby.png",
     monacoLanguage: "ruby",
-    jdoodle: { language: "ruby", versionIndex: "4" },
     onlinecompiler: { language: "ruby", fileName: "main.rb" },
     defaultCode: `# Create array
 numbers = [1, 2, 3, 4, 5]
@@ -332,7 +321,6 @@ puts "Sum of numbers: #{sum}"`,
     label: "Swift",
     logoPath: "/swift.png",
     monacoLanguage: "swift",
-    jdoodle: { language: "swift", versionIndex: "3" },
     onlinecompiler: { language: "swift", fileName: "main.swift" },
     defaultCode: `// Create array
 let numbers = [1, 2, 3, 4, 5]

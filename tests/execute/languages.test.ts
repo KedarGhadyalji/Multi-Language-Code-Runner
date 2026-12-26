@@ -4,7 +4,6 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LANGUAGE_IDS, LANGUAGES, getLanguage, isSupportedLanguage } from "../../src/lib/languages";
 import { parseExecuteRequest } from "../../src/lib/execution/validate";
-import { runJdoodle } from "../../src/lib/execution/providers/jdoodle";
 import { runOnlineCompiler } from "../../src/lib/execution/providers/onlinecompiler";
 
 const fetchMock = vi.fn();
@@ -12,8 +11,6 @@ vi.stubGlobal("fetch", fetchMock);
 
 beforeEach(() => {
   vi.clearAllMocks();
-  process.env.JDOODLE_CLIENT_ID = "id";
-  process.env.JDOODLE_CLIENT_SECRET = "sec";
   process.env.ONLINECOMPILER_API_KEY = "key";
 });
 
@@ -24,7 +21,7 @@ describe("language registry", () => {
       for (const field of ["label", "logoPath", "monacoLanguage", "defaultCode"] as const) {
         expect(typeof l[field] === "string" && l[field].trim().length > 0, `${key}.${field}`).toBe(true);
       }
-      for (const v of [l.jdoodle.language, l.jdoodle.versionIndex, l.onlinecompiler.language, l.onlinecompiler.fileName]) {
+      for (const v of [l.onlinecompiler.language, l.onlinecompiler.fileName]) {
         expect(typeof v === "string" && v.length > 0, `${key} provider mapping`).toBe(true);
       }
     }
@@ -60,12 +57,8 @@ describe("language registry", () => {
     expect(parseExecuteRequest({ language: "php", files: [{ content: "x" }] }).ok).toBe(false);
   });
 
-  it("both providers can build a request for every language", async () => {
+  it("builds a provider request for every language", async () => {
     for (const id of LANGUAGE_IDS) {
-      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ output: "ok", statusCode: 200 }), { status: 200 }));
-      await runJdoodle({ language: id, code: "x", signal: new AbortController().signal });
-      expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body).language, id).toBe(LANGUAGES[id].jdoodle.language);
-
       fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ run: { stdout: "ok", stderr: "", code: 0 } }), { status: 200 }));
       await runOnlineCompiler({ language: id, code: "x", signal: new AbortController().signal });
       const sent = JSON.parse(fetchMock.mock.calls.at(-1)![1].body);

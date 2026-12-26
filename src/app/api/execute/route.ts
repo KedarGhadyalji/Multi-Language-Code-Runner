@@ -2,7 +2,8 @@ import { auth } from "@clerk/nextjs/server";
 import { after, NextResponse } from "next/server";
 import { MAX_BODY_BYTES, MAX_OUTPUT_CHARS, PROVIDER_TIMEOUT_MS } from "../../../lib/execution/config";
 import { consumeRun, recordRun, type LimitDecision } from "../../../lib/execution/convexServer";
-import { getProvider, ProviderError } from "../../../lib/execution/providers";
+import { runOnlineCompiler } from "../../../lib/execution/providers/onlinecompiler";
+import { ProviderError } from "../../../lib/execution/providers/types";
 import { parseExecuteRequest } from "../../../lib/execution/validate";
 import { safeLog } from "../../../lib/safeLog";
 
@@ -87,12 +88,12 @@ export async function POST(request: Request) {
     return fail(429, limitMessage(decision), { "Retry-After": String(decision.retryAfterSeconds) });
   }
 
-  // 5. Run via the configured provider with a hard timeout.
+  // 5. Run on the execution service with a hard timeout.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
   let result;
   try {
-    result = await getProvider()({ language: parsed.language, code: parsed.code, signal: controller.signal });
+    result = await runOnlineCompiler({ language: parsed.language, code: parsed.code, signal: controller.signal });
   } catch (e) {
     if (e instanceof ProviderError) {
       console.error(`Execution provider failure [${e.kind}]:`, safeLog(e.detail));

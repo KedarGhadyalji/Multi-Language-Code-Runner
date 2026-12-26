@@ -9,9 +9,3 @@ export const PROVIDER_TIMEOUT_MS = 20_000;
 export const MAX_OUTPUT_CHARS = 100_000;
 // Largest reply accepted from an execution service before it is abandoned.
 export const MAX_PROVIDER_RESPONSE_BYTES = 1_000_000;
-
-export type ProviderName = "jdoodle" | "onlinecompiler";
-
-export function getProviderName(): ProviderName {
-  return process.env.EXECUTION_PROVIDER === "onlinecompiler" ? "onlinecompiler" : "jdoodle";
-}
