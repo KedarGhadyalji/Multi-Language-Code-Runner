@@ -3,6 +3,7 @@
 import { SignIn } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import Brand from "@/components/Brand";
 import { useRef } from "react";
 import { useColorMode } from "@/hooks/useColorMode";
@@ -153,6 +154,18 @@ export default function SignInPage() {
             }}
           />
         </div>
+
+        <p className="mt-4 rounded bg-surface px-3 py-2 text-center text-sm text-muted">
+          By signing up you agree to the{" "}
+          <Link href="/terms" className="text-accent underline">
+            Terms
+          </Link>{" "}
+          and confirm that you are 18 or older. The{" "}
+          <Link href="/privacy" className="text-accent underline">
+            Privacy page
+          </Link>{" "}
+          explains how your data is used.
+        </p>
       </div>
     </div>
   );
