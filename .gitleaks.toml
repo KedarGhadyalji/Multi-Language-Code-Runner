@@ -1,0 +1,7 @@
+# Settings for the secret scan. Uses the standard rules, with one known false alarm allowed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up publishable key (clerk.example.com) that lets CI build the app"
+regexes = ['''pk_test_Y2xlcmsuZXhhbXBsZS5jb20k''']
