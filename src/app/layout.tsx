@@ -49,7 +49,8 @@ export default function RootLayout({
       lang="en"
       className={`${archivo.variable} ${fraunces.variable} ${plexMono.variable} antialiased`}
     >
-      <body className="min-h-screen bg-bench text-ink flex flex-col">
+        {/* Some browser extensions add attributes to <body> before React loads. This only silences that mismatch, not ones further down. */}
+        <body suppressHydrationWarning className="min-h-screen bg-bench text-ink flex flex-col">
         {/* Applies the saved light/dark choice before the first paint, so the page never flashes. */}
         <Script id="color-mode" strategy="beforeInteractive">
           {`try{if(localStorage.getItem("color-mode")==="dark")document.documentElement.dataset.mode="dark"}catch(e){}`}
