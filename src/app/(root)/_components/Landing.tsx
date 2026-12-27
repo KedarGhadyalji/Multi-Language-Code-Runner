@@ -159,7 +159,7 @@ export default function Landing() {
       <section aria-labelledby="langs" className="border-y-[3px] border-ink bg-raised">
         <div className="shell py-10">
           <h2 id="langs" className="display text-2xl text-ink">
-            Supported languagessize-5.5
+            Supported Languages
           </h2>
           <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {LANGUAGE_IDS.map((id, i) => (
