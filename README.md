@@ -122,6 +122,22 @@ npm run dev
 
 Open <http://localhost:3000>, sign in, and run some code.
 
+## Deploying a demo to Vercel
+
+This setup is for a personal demo on a `.vercel.app` address. A Clerk production instance needs a domain you own, so the demo uses Clerk **development** keys. Clerk limits these to 100 users and does not intend them for production. Vercel's Hobby plan is for non-commercial use.
+
+[`vercel.json`](vercel.json) makes every deployment of `main` push the Convex functions and build the site, and only if the type-check, lint and tests pass. Other branches are not deployed.
+
+1. In Clerk, create a second application for the demo so it does not share users with your computer. Activate the Convex integration.
+2. In Convex, create the production deployment. In its environment variables set `CLERK_JWT_ISSUER_DOMAIN` and a new `EXECUTION_SERVER_SECRET`.
+3. In the demo Clerk application, add a webhook to `https://<production-deployment>.convex.site/clerk-webhook` for `user.deleted`, and set its signing secret as `CLERK_WEBHOOK_SECRET` in Convex.
+4. In Convex, generate a production deploy key with the `deployment:deploy` permission.
+5. Import the repository in Vercel and add these variables for the **Production** environment only: `CONVEX_DEPLOY_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, the four `NEXT_PUBLIC_CLERK_..._URL` values, `ONLINECOMPILER_API_KEY`, `EXECUTION_SERVER_SECRET` and `NEXT_PUBLIC_PRIVACY_EMAIL`. The Convex address is filled in by the build.
+6. Deploy, then set `APP_ORIGINS` to the site's address (no slash at the end) and redeploy.
+7. Once the browser console shows no content policy reports, set `CSP_ENFORCE=true` and redeploy.
+
+A rollback in Vercel does not roll back the Convex functions or data.
+
 ## Scripts
 
 | Command | What it does |
@@ -132,12 +148,13 @@ Open <http://localhost:3000>, sign in, and run some code.
 | `npm run typecheck` | TypeScript check with no output files. |
 | `npm run lint` | ESLint. |
 | `npm test` | Run all tests once. |
+| `npm run verify` | Type-check, lint and tests together. |
 
 ## Tests and CI
 
-`npm test` runs 125 tests in 13 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook) the History and Profile page components, and the Privacy, Terms and sign-in wording. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 125 tests in 13 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook), the History and Profile page components, and the Privacy, Terms and sign-in wording. No test calls a real provider, a Clerk account or a Convex deployment.
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything; Vercel deploys separately, as described above. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
 ## Project structure
 
@@ -182,7 +199,7 @@ tests/                         convex/, execute/, security/ and ui/
 - **Long output is shortened.** Output is cut at 100,000 characters, and a reply over 1 MB from the execution service is refused.
 - **Limits use fixed windows, in UTC.** The daily counters reset at 00:00 UTC, and a user can spend their per-minute allowance at the end of one minute and again at the start of the next.
 - **Capacity depends on your provider plan.** The shared daily budget exists to protect that plan.
-- **Speed is mostly the provider's.** Most of the wait after pressing Run is the execution service itself. To judge how fast the app feels, use `npm run build` then `npm start`: `npm run dev` compiles pages on demand and is much slower. When you deploy, set the Vercel function region to the one closest to your Convex deployment, because each run makes a database call.
+- **Speed is mostly the provider's.** Most of the wait after pressing Run is the execution service itself. To judge how fast the app feels, use `npm run build` then `npm start`: `npm run dev` compiles pages on demand and is much slower. On Vercel, set the function region to the one closest to your Convex deployment, because each run makes a database call.
 - **Sandboxing is the provider's.** This app never executes user code itself, so what the code can do is decided by OnlineCompiler.io.
 
 ## Contributing
