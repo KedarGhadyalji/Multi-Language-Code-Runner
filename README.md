@@ -19,6 +19,8 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 - **Sign-in required** (Clerk). Anonymous users cannot run code.
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
+- **Demo page** at `/demo`: a short silent video, linked from the landing page.
+- **Closed sign-ups:** `SIGNUPS_OPEN` in [`src/lib/signups.ts`](src/lib/signups.ts) switches the "not accepting new users" notice. It only changes the wording: the block itself is Clerk's access mode (Invite-only).
 - **Landing page, Privacy and Terms** at `/`, `/privacy` and `/terms`. Signed-out visitors see a landing page with a sample program; the Privacy and Terms pages are plain-language drafts that should be reviewed before a public launch.
 - **Design:** a "Paper & Ink" look with a light/dark switch (light by default, saved in the browser). Warm newsprint paper, near-black ink and a vermilion accent; printed-plate panels with hard offset shadows; paper grain and halftone dots; headlines in Fraunces, body text in Archivo and code in IBM Plex Mono (all loaded through `next/font`). The editor and output stay dark in both modes. Keyboard focus is always visible and motion respects the reduced-motion setting.
 
@@ -152,7 +154,7 @@ A rollback in Vercel does not roll back the Convex functions or data.
 
 ## Tests and CI
 
-`npm test` runs 125 tests in 13 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook), the History and Profile page components, and the Privacy, Terms and sign-in wording. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 128 tests in 14 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook), the History and Profile page components, the Privacy, Terms and sign-in wording, and the demo page and closed sign-up notice. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything; Vercel deploys separately, as described above. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
