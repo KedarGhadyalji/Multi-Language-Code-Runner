@@ -10,8 +10,8 @@ Last run on 2026-12-26 in a Linux workspace with Next.js 16.5.3. The build was r
 | --- | --- | --- |
 | Type-check | `npm run typecheck` | No errors |
 | Lint | `npm run lint` | No warnings or errors |
-| Tests | `npm test` | 125 passed in 13 files |
-| Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/sign-in/[[...sign-in]]`, `/api/execute` |
+| Tests | `npm test` | 128 passed in 14 files |
+| Production build | `npm run build` | Succeeds. Routes: `/`, `/history`, `/profile`, `/privacy`, `/terms`, `/demo`, `/sign-in/[[...sign-in]]`, `/api/execute` |
 | Dependency audit | `npm audit` | 2 findings, see below |
 
 Type-check, lint, tests, build and the dependency audit run in GitHub Actions on every push to `main` and every pull request, together with a secret scan of the Git history and CodeQL. Status of the latest run: see the badge in the README.
@@ -33,7 +33,8 @@ Type-check, lint, tests, build and the dependency audit run in GitHub Actions on
 | Security headers | `tests/security/headers.test.ts` | 6 |
 | Audit rules and pinned actions | `tests/security/repository.test.ts` | 4 |
 | Privacy, terms and sign-in wording | `tests/ui/legal.test.tsx` | 5 |
-| **Total** | | **125** |
+| Demo page and closed sign-ups | `tests/ui/signups.test.tsx` | 3 |
+| **Total** | | **128** |
 
 None of these tests call a real provider, a Clerk account or a Convex deployment. The Convex tests run against `convex-test`, an in-memory stand-in.
 
