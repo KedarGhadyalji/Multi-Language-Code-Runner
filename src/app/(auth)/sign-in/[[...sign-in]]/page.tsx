@@ -7,6 +7,8 @@ import Link from "next/link";
 import Brand from "@/components/Brand";
 import { useRef } from "react";
 import { useColorMode } from "@/hooks/useColorMode";
+import SignupsClosedToast from "@/components/SignupsClosedToast";
+import { SIGNUPS_OPEN } from "@/lib/signups";
 
 // The ten language logos, scattered around the form. Each one can be dragged.
 const ALL_STICKERS = [
@@ -141,6 +143,7 @@ export default function SignInPage() {
 
         <div className="w-full">
           <SignIn
+            withSignUp={SIGNUPS_OPEN ? undefined : false}
             appearance={{
               variables: {
                 ...CLERK_COLORS[mode],
@@ -156,17 +159,19 @@ export default function SignInPage() {
         </div>
 
         <p className="mt-4 rounded bg-surface px-3 py-2 text-center text-sm text-muted">
-          By signing up you agree to the{" "}
+          {SIGNUPS_OPEN ? "By signing up you agree to the" : "By using the app you agree to the"}{" "}
           <Link href="/terms" className="text-accent underline">
             Terms
-          </Link>{" "}
-          and confirm that you are 18 or older. The{" "}
+          </Link>
+          {SIGNUPS_OPEN && " and confirm that you are 18 or older"}. The{" "}
           <Link href="/privacy" className="text-accent underline">
             Privacy page
           </Link>{" "}
           explains how your data is used.
         </p>
       </div>
+
+      {!SIGNUPS_OPEN && <SignupsClosedToast />}
     </div>
   );
 }
