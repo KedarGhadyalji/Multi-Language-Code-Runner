@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import Brand from "@/components/Brand";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useColorMode } from "@/hooks/useColorMode";
 import SignupsClosedToast from "@/components/SignupsClosedToast";
 import { SIGNUPS_OPEN } from "@/lib/signups";
@@ -104,6 +104,7 @@ const CLERK_COLORS = {
 
 export default function SignInPage() {
   const constraintsRef = useRef(null);
+  const [showClosed, setShowClosed] = useState(false);
   const mode = useColorMode();
 
   return (
@@ -136,29 +137,46 @@ export default function SignInPage() {
         </motion.div>
       ))}
 
-      <div className="relative z-40 flex w-full max-w-md flex-col items-center">
-        <div className="mb-6">
+      {/* The same width as Clerk's box (25rem), so the title, the box and the notes under it share one centre line. */}
+      <div className="relative z-40 flex w-full max-w-100 flex-col items-center">
+        <div className="mb-6 flex justify-center text-center">
           <Brand />
         </div>
 
-        <div className="w-full">
-          <SignIn
-            withSignUp={SIGNUPS_OPEN ? undefined : false}
-            appearance={{
-              variables: {
-                ...CLERK_COLORS[mode],
-                borderRadius: "0.375rem",
-                fontFamily: "var(--font-archivo), system-ui, sans-serif",
+        <SignIn
+          withSignUp={SIGNUPS_OPEN ? undefined : false}
+          appearance={{
+            variables: {
+              ...CLERK_COLORS[mode],
+              borderRadius: "0.375rem",
+              fontFamily: "var(--font-archivo), system-ui, sans-serif",
+            },
+            // Style objects, not class names: Clerk's own styles win over Tailwind's classes.
+            elements: {
+              rootBox: { width: "100%", display: "flex", justifyContent: "center" },
+              cardBox: {
+                width: "100%",
+                maxWidth: "100%",
+                border: "1.5px solid var(--c-ink)",
+                boxShadow: "6px 6px 0 var(--c-shadow)",
               },
-              elements: {
-                rootBox: "w-full",
-                card: "w-full border-[1.5px] border-ink shadow-[6px_6px_0_var(--c-shadow)]",
-              },
-            }}
-          />
-        </div>
+              headerTitle: { textWrap: "balance" },
+              // While sign-ups are closed, the "Sign up" line below takes the place of Clerk's.
+              ...(SIGNUPS_OPEN ? {} : { footerAction: { display: "none" } }),
+            },
+          }}
+        />
 
-        <p className="mt-4 rounded bg-surface px-3 py-2 text-center text-sm text-muted">
+        {!SIGNUPS_OPEN && (
+          <p className="mt-5 w-full rounded bg-surface px-3 py-2 text-center text-sm text-ink">
+            Don&apos;t have an account?{" "}
+            <button type="button" onClick={() => setShowClosed(true)} className="cursor-pointer font-semibold text-accent underline">
+              Sign up
+            </button>
+          </p>
+        )}
+
+        <p className="mt-2 w-full rounded bg-surface px-3 py-2 text-center text-sm text-muted">
           {SIGNUPS_OPEN ? "By signing up you agree to the" : "By using the app you agree to the"}{" "}
           <Link href="/terms" className="text-accent underline">
             Terms
@@ -171,7 +189,7 @@ export default function SignInPage() {
         </p>
       </div>
 
-      {!SIGNUPS_OPEN && <SignupsClosedToast />}
+      <SignupsClosedToast open={showClosed} onClose={() => setShowClosed(false)} />
     </div>
   );
 }
