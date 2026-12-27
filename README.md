@@ -20,7 +20,7 @@ Built with Next.js, Clerk, Convex and the Monaco editor. The code itself is exec
 - **Rate limits** per user (per minute and per day) and a shared daily budget for the whole app, enforced in Convex.
 - **Custom sign-in page** with draggable language stickers.
 - **Demo page** at `/demo`: a short silent video, linked from the landing page.
-- **Closed sign-ups:** `SIGNUPS_OPEN` in [`src/lib/signups.ts`](src/lib/signups.ts) switches the "not accepting new users" notice. It only changes the wording: the block itself is Clerk's access mode (Invite-only).
+- **Closed sign-ups:** `SIGNUPS_OPEN` in [`src/lib/signups.ts`](src/lib/signups.ts) controls the "not accepting new users" notice, which appears when a visitor presses **Sign up** on the sign-in page. It only changes what the page shows: the block itself is Clerk's access mode (Invite-only).
 - **Landing page, Privacy and Terms** at `/`, `/privacy` and `/terms`. Signed-out visitors see a landing page with a sample program; the Privacy and Terms pages are plain-language drafts that should be reviewed before a public launch.
 - **Design:** a "Paper & Ink" look with a light/dark switch (light by default, saved in the browser). Warm newsprint paper, near-black ink and a vermilion accent; printed-plate panels with hard offset shadows; paper grain and halftone dots; headlines in Fraunces, body text in Archivo and code in IBM Plex Mono (all loaded through `next/font`). The editor and output stay dark in both modes. Keyboard focus is always visible and motion respects the reduced-motion setting.
 
