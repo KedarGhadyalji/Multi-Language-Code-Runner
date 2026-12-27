@@ -2,7 +2,7 @@
 
 This is the technical handbook for the project: how it works, why it is shaped this way, and how to change it without breaking it. [README.md](README.md) is the short introduction for visitors. This file is for the person maintaining the code.
 
-**What this describes.** The code as of 27 December 2026: commit `28ec3ab` plus the commits that fix the sign-in page. Line numbers refer to that version and will drift.
+**What this describes.** The code as of 27 December 2026: commit `60dc4d3` plus the commits that correct the page wording. Line numbers refer to that version and will drift.
 
 **Evidence labels** used below:
 
@@ -527,12 +527,11 @@ Two separate stores. **Next.js** reads `.env.local` or Vercel project variables.
 | `CLERK_SECRET_KEY`                                             | Server calls to Clerk                    | Yes         | none                      | Clerk SDK, `safeLog` redaction             | Secret                                                 |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `..._SIGN_UP_URL`             | Where Clerk sends people                 | Recommended | `.env.sample`: `/sign-in` | Clerk SDK                                  | Without them Clerk uses its own pages (**Assumption**) |
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `..._AFTER_SIGN_UP_URL` | Redirect after sign-in                   | Optional    | `.env.sample`: `/`        | Clerk SDK                                  |                                                        |
-| `NEXT_PUBLIC_CONVEX_URL`                                       | Convex deployment address                | Yes         | none                      | Client provider, `convexServer.ts`, policy | Supplied by `convex deploy` on Vercel                  |
+| `NEXT_PUBLIC_CONVEX_URL`                                       | Convex deployment address                | Yes         | none                      | Client provider, `convexServer.ts`, policy | Set in Vercel by hand|
 | `ONLINECOMPILER_API_KEY`                                       | Provider key                             | Yes         | none                      | `onlinecompiler.ts`                        | Secret. Missing gives 503                              |
 | `EXECUTION_SERVER_SECRET`                                      | Proves server calls to Convex            | Yes         | none                      | `convexServer.ts`                          | Secret. Must match Convex                              |
 | `APP_ORIGINS`                                                  | Allowed session origins, comma separated | Production  | empty (check skipped)     | `proxy.ts`                                 | Wrong value rejects signed-in users                    |
 | `CSP_ENFORCE`                                                  | `true` blocks; otherwise report only     | No          | report only               | `next.config.ts`                           | Read at build                                          |
-| `NEXT_PUBLIC_PRIVACY_EMAIL`                                    | Contact on the Privacy page              | Recommended | GitHub issues link        | `PrivacyContact.tsx`                       | Public                                                 |
 | `CONVEX_DEPLOYMENT`                                            | Selects the deployment for the CLI       | Local       | written by `convex dev`   | Convex CLI                                 | Not needed on Vercel                                   |
 | `NEXT_PUBLIC_CONVEX_SITE_URL`                                  | HTTP-actions address                     | No          | written by the CLI        | Not read by this code                      |                                                        |
 | `CONVEX_DEPLOY_KEY`                                            | Lets a build publish to production       | Vercel only | none                      | Convex CLI                                 | Secret; Production scope only                          |
@@ -811,22 +810,21 @@ flowchart LR
   GH --> CI["CI and CodeQL"]
   GH --> V["Vercel build"]
   V --> T["typecheck, lint, test"]
-  T --> Bld["next build with the production Convex URL"]
-  Bld --> CD["Convex functions pushed"]
-  CD --> Live["Site on vercel.app"]
+  T --> Bld["next build"]
+  Bld --> Live["Site on vercel.app"]
 ```
 
-`vercel.json` sets the build command: `npx convex deploy --cmd 'NODE_ENV=test npm run verify && npm run build'`. If the command fails, the functions are not pushed. Only `main` is deployed. CI and Vercel run **independently**: a CI failure in the audit, secret scan or CodeQL does not stop a deployment.
+`vercel.json` sets the build command: `NODE_ENV=test npm run verify && npm run build`. Convex functions are **not** published by the build: `npx convex dev` on the maintainer's computer updates them. Only `main` is deployed. CI and Vercel run **independently**: a CI failure in the audit, secret scan or CodeQL does not stop a deployment.
 
 **Intended target:** a personal demo on a `.vercel.app` address with Clerk **development** keys, because Clerk production needs a domain you own. Development instances are limited to 100 users and are not meant for production, according to Clerk's documentation.
 
-**First-time steps** are in the README under "Deploying a demo to Vercel". Order matters: create the Convex production deployment and set its variables **before** the first Vercel build.
+**First-time steps** are in the README under "Deploying a demo to Vercel".
 
-**Environments:** local (development Convex, `.env.local`) and production (production Convex, Vercel variables). No staging or preview.
+**Environments:** local and the live site share one Convex development deployment and one Clerk application, so data, users and run limits are shared. No staging or preview.
 
-**Rollback:** Vercel can restore an earlier site build; Convex is separate, so revert the commit and push to restore functions. Data is not versioned.
+**Rollback:** Vercel can restore an earlier site build; Convex is separate, so revert the commit and run `npx convex dev` to restore functions. Data is not versioned.
 
-**Unverified:** this pipeline has not been run. Containers, reverse proxies and load balancers: none of our own.
+Containers, reverse proxies and load balancers: none of our own.
 
 ## 28. Infrastructure and production environment
 
@@ -842,7 +840,7 @@ All communication is HTTPS, or secure WebSocket for Convex's live queries. There
 
 ## 29. Testing and quality assurance
 
-**Verified on 27 December 2026:** 128 tests in 14 files pass.
+**Verified on 27 December 2026:** 126 tests in 14 files pass.
 
 | Folder            | Environment                                   | Covers                                                    |
 | ----------------- | --------------------------------------------- | --------------------------------------------------------- |
@@ -877,7 +875,7 @@ All communication is HTTPS, or secure WebSocket for Convex's live queries. There
 | `npm run verify`                | The three above                                  | Before committing                    | Yes                                  |
 | `npm run audit:check`           | Dependency advisories                            | Before release                       | Yes                                  |
 | `npx convex env set NAME value` | Set a backend variable (`--prod` for production) | Setup                                | No                                   |
-| `npx convex deploy`             | Publish backend to production                    | Normally done by Vercel              | No                                   |
+| `npx convex deploy`             | Publish backend to production                    | Not used by the current setup        | No                                   |
 
 No scripts exist for formatting, migrations or seeding. Code generation in `convex/_generated` is done by the Convex CLI.
 
