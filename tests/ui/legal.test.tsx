@@ -22,7 +22,6 @@ import SignInPage from "../../src/app/(auth)/sign-in/[[...sign-in]]/page";
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllEnvs();
 });
 
 describe("privacy and terms", () => {
@@ -32,20 +31,6 @@ describe("privacy and terms", () => {
     expect(container.textContent).toContain("365 days");
     expect(container.textContent).toContain("Vercel hosts this site");
     expect(container.textContent).toContain("does not delete that copy");
-  });
-
-  it("shows the contact address when one is set", () => {
-    vi.stubEnv("NEXT_PUBLIC_PRIVACY_EMAIL", "privacy@example.com");
-    render(<PrivacyPage />);
-    expect(screen.getByRole("link", { name: "privacy@example.com" }).getAttribute("href")).toBe(
-      "mailto:privacy@example.com",
-    );
-  });
-
-  it("falls back to GitHub and warns that it is public", () => {
-    vi.stubEnv("NEXT_PUBLIC_PRIVACY_EMAIL", "");
-    const { container } = render(<PrivacyPage />);
-    expect(container.textContent).toContain("Issues are public");
   });
 
   it("states the age rule in the terms", () => {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
-import PrivacyContact from "@/components/PrivacyContact";
 import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
 
 export const metadata: Metadata = {
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="26 December 2026">
+    <LegalPage title="Privacy" updated="27 December 2026">
       <p className="text-muted">
         This page describes, in plain language, what Multi-Language Code Runner does with your
         personal data. It is written from how the app actually works. It is not legal advice, and
@@ -102,9 +101,6 @@ export default function PrivacyPage() {
 
       <h2>What we do not do</h2>
       <p>There are no advertising or analytics scripts in this app, and we do not sell your data.</p>
-
-      <h2>Contact</h2>
-      <PrivacyContact />
     </LegalPage>
   );
 }
