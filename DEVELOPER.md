@@ -2,7 +2,7 @@
 
 This is the technical handbook for the project: how it works, why it is shaped this way, and how to change it without breaking it. [README.md](README.md) is the short introduction for visitors. This file is for the person maintaining the code.
 
-**What this describes.** The code as of 27 December 2026: commit `5340110` plus the four commits that add `vercel.json`, the Node.js 22 pin, the Vercel wording on the Privacy page and the deployment section of the README. Line numbers refer to that version and will drift.
+**What this describes.** The code as of 27 December 2026: commit `515e7de` plus the commits that add the demo page and the closed sign-up notice. Line numbers refer to that version and will drift.
 
 **Evidence labels** used below:
 
@@ -58,9 +58,9 @@ This is the technical handbook for the project: how it works, why it is shaped t
 
 A web app where a signed-in person writes a program in the browser, runs it in one of ten languages, and looks back at recent runs.
 
-**Capabilities:** a code editor with per-language drafts and seven themes; remote execution; a history of the latest 50 runs with open-in-editor, delete, `.txt` and `.zip` download; a profile page with run statistics; per-user and site-wide run limits; light and dark mode; landing, Privacy and Terms pages.
+**Capabilities:** a code editor with per-language drafts and seven themes; remote execution; a history of the latest 50 runs with open-in-editor, delete, `.txt` and `.zip` download; a profile page with run statistics; per-user and site-wide run limits; light and dark mode; landing, demo, Privacy and Terms pages. New sign-ups are currently closed (section 11).
 
-**Actors:** a visitor (sees the landing, Privacy, Terms and sign-in pages), a signed-in user, Clerk (calls a webhook when an account is deleted), a daily scheduled job, and the maintainer. There is no admin role in the application.
+**Actors:** a visitor (sees the landing, demo, Privacy, Terms and sign-in pages), a signed-in user, Clerk (calls a webhook when an account is deleted), a daily scheduled job, and the maintainer. There is no admin role in the application.
 
 **Technologies:** Next.js 16.5.3 (App Router), React 19.2.4, TypeScript, Clerk, Convex, Monaco 0.58.0, Zustand, Tailwind CSS 4, Framer Motion, fflate, Vitest.
 
@@ -86,7 +86,7 @@ A web app where a signed-in person writes a program in the browser, runs it in o
 | `tests/`                   | `convex/`, `execute/`, `security/`, `ui/`                                                 | One folder per layer                                             | Fixtures with real data                                             |
 | `scripts/`                 | The dependency audit check used by CI                                                     | Repository tooling                                               | App code                                                            |
 | `.github/workflows/`       | CI and CodeQL                                                                             | Checks                                                           | Deployment (Vercel does that)                                       |
-| `public/`                  | The ten language logos                                                                    | Static assets                                                    | Anything private                                                    |
+| `public/`                  | The ten language logos, the demo video and its poster                                     | Static assets                                                    | Anything private                                                    |
 
 `convex/` imports from `src/lib/historyLimit.ts`, so the two trees are not fully independent.
 
@@ -240,6 +240,7 @@ sequenceDiagram
 | `/profile`                | `(root)/profile/page.tsx`            | Static shell, data loaded in the browser         |
 | `/sign-in/[[...sign-in]]` | `(auth)/…/page.tsx`                  | Client component with Clerk's `SignIn`           |
 | `/privacy`, `/terms`      | `privacy/page.tsx`, `terms/page.tsx` | Static                                           |
+| `/demo`                   | `demo/page.tsx`                      | Static; plays `public/demo.mp4`                  |
 
 There is one layout, `src/app/layout.tsx`.
 
@@ -259,6 +260,8 @@ flowchart TB
   EP --> TS["ThemeSelector"]
   EP --> RB["RunButton"]
   WS --> OP["OutputPanel"]
+  PT --> Demo["DemoPage"]
+  PT --> SI["SignInPage"] --> Toast["SignupsClosedToast"]
   PT --> HC["HistoryClient"] --> RD["RunDetail"]
   PT --> PC["ProfileClient"]
   PC --> AC["AccountCard"]
@@ -471,6 +474,10 @@ The exit code is the provider's `code`; if absent, 1 when a `status` is present 
 ### History limits
 
 See section 9. The constants are in `src/lib/historyLimit.ts`. The warning appears when 50 runs are saved, or when one more largest-possible run could exceed the size cap.
+
+### Closed sign-ups
+
+`SIGNUPS_OPEN` (`src/lib/signups.ts`) is `false`. It shows a notice on the sign-in page, passes `withSignUp={false}` to Clerk's form and changes the wording there and on the landing page. **It blocks nothing.** New accounts are refused only when Clerk's access mode is **Invite-only** (a Dashboard setting, **Unverified** here). To reopen: set the mode to Open and the flag to `true`.
 
 ### Where logic belongs
 
@@ -835,14 +842,14 @@ All communication is HTTPS, or secure WebSocket for Convex's live queries. There
 
 ## 29. Testing and quality assurance
 
-**Verified on 26 December 2026:** 125 tests in 13 files pass.
+**Verified on 27 December 2026:** 128 tests in 14 files pass.
 
-| Folder            | Environment                                   | Covers                                                  |
-| ----------------- | --------------------------------------------- | ------------------------------------------------------- |
-| `tests/convex/`   | `edge-runtime` with `convex-test` (in memory) | History, limits, profile, deletion, webhook             |
-| `tests/execute/`  | `node`                                        | Route, provider adapter, language registry              |
-| `tests/security/` | `node`                                        | Headers, matching versions, audit rules, pinned actions |
-| `tests/ui/`       | `jsdom` with Testing Library                  | History, profile, legal wording                         |
+| Folder            | Environment                                   | Covers                                                    |
+| ----------------- | --------------------------------------------- | --------------------------------------------------------- |
+| `tests/convex/`   | `edge-runtime` with `convex-test` (in memory) | History, limits, profile, deletion, webhook               |
+| `tests/execute/`  | `node`                                        | Route, provider adapter, language registry                |
+| `tests/security/` | `node`                                        | Headers, matching versions, audit rules, pinned actions   |
+| `tests/ui/`       | `jsdom` with Testing Library                  | History, profile, legal wording, demo and closed sign-ups |
 
 - `tests/convex/setup.ts` provides `newTest()` and a test secret, and leaves out `auth.config.ts`.
 - External services are always mocked; no test uses a network service or a real account.
@@ -926,7 +933,7 @@ If the webhook is never delivered (endpoint missing or wrong secret), the user's
 
 - Clerk, Convex, Vercel and GitHub settings.
 - Any deployed behaviour.
-- The image files in `public/` were not reviewed. `convex/_generated/`, `node_modules/`, build output and `package-lock.json` were not read line by line.
+- The logo images in `public/` were not reviewed. `convex/_generated/`, `node_modules/`, build output and `package-lock.json` were not read line by line.
 
 ## 35. Extension points and risks
 
@@ -947,6 +954,8 @@ If the webhook is never delivered (endpoint missing or wrong secret), the user's
 ## 36. Keeping this document current
 
 Documentation changes in the same commit as the code it describes.
+
+The demo video was filmed on a copy of the app with a stand-in account, data and code runner. Film it again when a screen it shows changes noticeably.
 
 | If you change                 | Update                             |
 | ----------------------------- | ---------------------------------- |
