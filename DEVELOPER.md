@@ -2,7 +2,7 @@
 
 This is the technical handbook for the project: how it works, why it is shaped this way, and how to change it without breaking it. [README.md](README.md) is the short introduction for visitors. This file is for the person maintaining the code.
 
-**What this describes.** The code as of 27 December 2026: commit `515e7de` plus the commits that add the demo page and the closed sign-up notice. Line numbers refer to that version and will drift.
+**What this describes.** The code as of 27 December 2026: commit `28ec3ab` plus the commits that fix the sign-in page. Line numbers refer to that version and will drift.
 
 **Evidence labels** used below:
 
@@ -477,7 +477,7 @@ See section 9. The constants are in `src/lib/historyLimit.ts`. The warning appea
 
 ### Closed sign-ups
 
-`SIGNUPS_OPEN` (`src/lib/signups.ts`) is `false`. It shows a notice on the sign-in page, passes `withSignUp={false}` to Clerk's form and changes the wording there and on the landing page. **It blocks nothing.** New accounts are refused only when Clerk's access mode is **Invite-only** (a Dashboard setting, **Unverified** here). To reopen: set the mode to Open and the flag to `true`.
+`SIGNUPS_OPEN` (`src/lib/signups.ts`) is `false`. It passes `withSignUp={false}` to Clerk's form, hides Clerk's own sign-up link, and shows a **Sign up** button under the form that slides the notice in at the top right. It also changes the wording there and on the landing page. Clerk's styles win over Tailwind classes, so the form is styled with style objects in `appearance.elements`. **It blocks nothing.** New accounts are refused only when Clerk's access mode is **Invite-only** (a Dashboard setting, **Unverified** here). To reopen: set the mode to Open and the flag to `true`.
 
 ### Where logic belongs
 
