@@ -40,6 +40,7 @@ describe("closed sign-ups and the demo", () => {
     expect(screen.getByRole("link", { name: "Watch the demo" }).getAttribute("href")).toBe("/demo");
     expect(container.textContent?.includes("Create an account")).toBe(SIGNUPS_OPEN);
     expect(container.textContent).not.toContain("-mt-2");
+    expect(container.textContent).not.toContain("size-5.5");
   });
 
   it("has the video and its picture in place", () => {

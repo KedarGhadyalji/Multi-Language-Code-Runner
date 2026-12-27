@@ -3,4 +3,4 @@
 export const SIGNUPS_OPEN: boolean = false;
 
 export const SIGNUPS_CLOSED_MESSAGE =
-  "Sorry for the inconvenience. We are not accepting new users right now.";
+  "Sorry for the inconvenience. We are not currently accepting new users.";

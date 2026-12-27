@@ -20,10 +20,11 @@ export default function SignupsClosedToast({ open, onClose }: { open: boolean; o
             className="panel pointer-events-auto flex w-full max-w-sm items-start gap-3 p-4"
           >
             <p className="text-sm leading-6 text-ink">
-              {SIGNUPS_CLOSED_MESSAGE} If you already have an account, you can still sign in.{" "}
+              {SIGNUPS_CLOSED_MESSAGE} If you already have an account, you can still sign in. See how the application works,{" "}
               <Link href="/demo" className="font-semibold text-accent underline">
                 Watch the demo
               </Link>
+              .
             </p>
             <button type="button" onClick={onClose} aria-label="Close this message" className="btn btn-secondary px-3">
               <X className="size-4" aria-hidden="true" />
