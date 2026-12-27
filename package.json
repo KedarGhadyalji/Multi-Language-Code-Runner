@@ -2,6 +2,9 @@
   "name": "multi-language-code-runner",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,6 +12,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm test",
     "audit:check": "node scripts/check-audit.mjs"
   },
   "dependencies": {
