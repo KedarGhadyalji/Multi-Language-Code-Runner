@@ -85,7 +85,6 @@ Fill in `.env.local`. These are read by Next.js:
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Both `/`. |
 | `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | Written by `npx convex dev` the first time you run it. |
 | `ONLINECOMPILER_API_KEY` | Your OnlineCompiler.io API key. |
-| `NEXT_PUBLIC_PRIVACY_EMAIL` | Optional. The address shown on the Privacy page for data requests. |
 | `EXECUTION_SERVER_SECRET` | A long random string. It must be identical here and in Convex (next table). |
 
 Convex functions do not read `.env.local`. Set these on your Convex deployment instead, with `npx convex env set NAME value` or in the Convex dashboard:
@@ -128,15 +127,12 @@ Open <http://localhost:3000>, sign in, and run some code.
 
 This setup is for a personal demo on a `.vercel.app` address. A Clerk production instance needs a domain you own, so the demo uses Clerk **development** keys. Clerk limits these to 100 users and does not intend them for production. Vercel's Hobby plan is for non-commercial use.
 
-[`vercel.json`](vercel.json) makes every deployment of `main` push the Convex functions and build the site, and only if the type-check, lint and tests pass. Other branches are not deployed.
+[`vercel.json`](vercel.json) makes every deployment of `main` build the site, and only if the type-check, lint and tests pass. Other branches are not deployed. The build does **not** publish Convex functions: the site uses the Convex deployment in your `.env.local`, which `npx convex dev` updates. The live site and your computer therefore share data, users and run limits.
 
-1. In Clerk, create a second application for the demo so it does not share users with your computer. Activate the Convex integration.
-2. In Convex, create the production deployment. In its environment variables set `CLERK_JWT_ISSUER_DOMAIN` and a new `EXECUTION_SERVER_SECRET`.
-3. In the demo Clerk application, add a webhook to `https://<production-deployment>.convex.site/clerk-webhook` for `user.deleted`, and set its signing secret as `CLERK_WEBHOOK_SECRET` in Convex.
-4. In Convex, generate a production deploy key with the `deployment:deploy` permission.
-5. Import the repository in Vercel and add these variables for the **Production** environment only: `CONVEX_DEPLOY_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, the four `NEXT_PUBLIC_CLERK_..._URL` values, `ONLINECOMPILER_API_KEY`, `EXECUTION_SERVER_SECRET` and `NEXT_PUBLIC_PRIVACY_EMAIL`. The Convex address is filled in by the build.
-6. Deploy, then set `APP_ORIGINS` to the site's address (no slash at the end) and redeploy.
-7. Once the browser console shows no content policy reports, set `CSP_ENFORCE=true` and redeploy.
+1. In Clerk, set the access mode to **Invite-only**.
+2. Import the repository in Vercel and add these variables for **Production**: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, the four `NEXT_PUBLIC_CLERK_..._URL` values, `NEXT_PUBLIC_CONVEX_URL`, `ONLINECOMPILER_API_KEY` and `EXECUTION_SERVER_SECRET`.
+3. Deploy, then set `APP_ORIGINS` to the site's address (no slash at the end) and redeploy.
+4. Once the browser console shows no content policy reports, set `CSP_ENFORCE=true` and redeploy.
 
 A rollback in Vercel does not roll back the Convex functions or data.
 
@@ -154,7 +150,7 @@ A rollback in Vercel does not roll back the Convex functions or data.
 
 ## Tests and CI
 
-`npm test` runs 128 tests in 14 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook), the History and Profile page components, the Privacy, Terms and sign-in wording, and the demo page and closed sign-up notice. No test calls a real provider, a Clerk account or a Convex deployment.
+`npm test` runs 126 tests in 14 files: the security headers, the repository checks, the execute route, the provider adapter, the language registry, the Convex functions (history, rate limiting, profile stats, account deletion, the Clerk webhook), the History and Profile page components, the Privacy, Terms and sign-in wording, and the demo page and closed sign-up notice. No test calls a real provider, a Clerk account or a Convex deployment.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the type-check, lint, tests and a production build on every push to `main` and on every pull request. It needs no secrets and does not deploy anything; Vercel deploys separately, as described above. [RESULTS.md](RESULTS.md) lists what has been verified and what has not.
 
