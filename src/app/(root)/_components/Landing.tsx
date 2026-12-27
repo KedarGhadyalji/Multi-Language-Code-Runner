@@ -5,6 +5,7 @@ import ModeToggle from "@/components/ModeToggle";
 import { LANGUAGES, LANGUAGE_IDS } from "@/lib/languages";
 import { MAX_CODE_CHARS, PROVIDER_TIMEOUT_MS } from "@/lib/execution/config";
 import { MAX_SAVED_RUNS } from "@/lib/historyLimit";
+import { SIGNUPS_OPEN } from "@/lib/signups";
 
 // What happens when you press Run, in the order it happens. Each line is true of the code in
 // src/app/api/execute/route.ts.
@@ -72,9 +73,12 @@ export default function Landing() {
               Write a program in the editor, run it on a remote runner and read the output. Every
               run is saved to your history. You need an account to run code.
             </p>
-            <div className="rise mt-9" style={delay(240)}>
+            <div className="rise mt-9 flex flex-wrap gap-4" style={delay(240)}>
               <Link href="/sign-in" className="btn btn-primary">
                 Sign in to run code
+              </Link>
+              <Link href="/demo" className="btn btn-secondary">
+                Watch the demo
               </Link>
             </div>
           </div>
@@ -115,7 +119,7 @@ export default function Landing() {
                             <span key={j} className={tone[t]}>
                               {text}
                             </span>
-                          ))}-mt-2
+                          ))}
                         </span>
                       </span>
                     ))}
@@ -201,7 +205,7 @@ export default function Landing() {
             <div>
               <h2 className="display text-4xl sm:text-5xl">Pick a language and try it.</h2>
               <p className="mt-3 max-w-md text-lg leading-8">
-                Create an account, open the editor and press Run.
+                {SIGNUPS_OPEN ? "Create an account" : "Sign in"}, open the editor and press Run.
               </p>
             </div>
             <Link href="/sign-in" className="btn btn-secondary px-6">
