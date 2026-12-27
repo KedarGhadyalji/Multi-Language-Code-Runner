@@ -58,8 +58,8 @@ export default function PrivacyPage() {
           <strong>Deleting a run or your account here does not delete that copy.</strong>
         </li>
         <li>
-          The company that hosts this site may keep ordinary server logs of requests, including IP
-          addresses.
+          <strong>Vercel</strong> hosts this site. Your requests, including the code you run, pass
+          through its servers, and it may keep request logs that include IP addresses.
         </li>
       </ul>
       <p>These services may store data outside your country.</p>

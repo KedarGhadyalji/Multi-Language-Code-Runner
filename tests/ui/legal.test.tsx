@@ -30,6 +30,7 @@ describe("privacy and terms", () => {
     const { container } = render(<PrivacyPage />);
     expect(container.textContent).toContain("OnlineCompiler.io");
     expect(container.textContent).toContain("365 days");
+    expect(container.textContent).toContain("Vercel hosts this site");
     expect(container.textContent).toContain("does not delete that copy");
   });
 
